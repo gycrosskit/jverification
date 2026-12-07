@@ -1,5 +1,11 @@
 # 更新记录
 
+## 1.0.6
+
+- 三端结果与 Kuikly 终态回执增加可选认证诊断，保留实际初始化、预取号和授权阶段、SDK/GY 码源及可确认的 SDK 主码；SDK `2005` 与 GY 自身等待超时可区分。
+- carrier 仅投影已核实来源的白名单值，缺失或结构未知的 carrierCode 保留未知；不交付 SDK 原文或凭据到诊断字段。原状态、Token、同意、取消、重试及 owner/generation 隔离保持，旧结果构造器和 iOS 六闭包入口继续兼容。
+- Maven `1.0.6`、Git Pod `native-1.0.6`、私 OHPM `1.0.6`（来源 `har-1.0.6`）为待发布候选；发布、独立远程消费与 App/真机验收分别记录，厂商 SDK 和 Renderer 依赖不变。
+
 ## 1.0.4
 
 - Maven、iOS Git Pod 与 Harmony 私 OHPM 的候选版本统一为 `1.0.4`；旧 `1.0.3` Tag、资产和发布记录保留，不覆盖。
