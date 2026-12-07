@@ -1,6 +1,7 @@
 package cn.jiguang.verifysdk.api
 
 import android.app.Activity
+import org.json.JSONObject
 
 class JVerificationConfig { fun setjAppKey(@Suppress("UNUSED_PARAMETER") key: String) {} }
 class JVerifyUIConfig
@@ -24,8 +25,8 @@ object JVerificationInterface {
     var clearCalls = 0
     var clearFailure: RuntimeException? = null
     var initCallback: RequestCallback<String>? = null
-    var preLoginCallback: ((Int, String?, String?) -> Unit)? = null
-    var loginCallback: ((Int, String?, String?, String?) -> Unit)? = null
+    var preLoginCallback: ((Int, String?, JSONObject?) -> Unit)? = null
+    var loginCallback: ((Int, String?, String?, JSONObject?) -> Unit)? = null
     var settings: LoginSettings? = null
     fun reset() {
         initialized = false; enabled = true
@@ -41,10 +42,10 @@ object JVerificationInterface {
         initCalls++; initCallback = callback
     }
     fun preLogin(@Suppress("UNUSED_PARAMETER") activity: Activity, @Suppress("UNUSED_PARAMETER") timeout: Int,
-                 callback: (Int, String?, String?) -> Unit) { preLoginCallback = callback }
+                 callback: (Int, String?, JSONObject?) -> Unit) { preLoginCallback = callback }
     fun setCustomUIWithConfig(@Suppress("UNUSED_PARAMETER") config: JVerifyUIConfig) {}
     fun loginAuth(@Suppress("UNUSED_PARAMETER") activity: Activity, value: LoginSettings,
-                  callback: (Int, String?, String?, String?) -> Unit) {
+                  callback: (Int, String?, String?, JSONObject?) -> Unit) {
         loginCalls++; settings = value; loginCallback = callback
     }
     fun dismissLoginAuthActivity() {

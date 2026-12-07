@@ -194,4 +194,33 @@ class AndroidJVerificationDriverTest {
             assertEquals(listOf(VerificationStatus.UNSUPPORTED, VerificationStatus.READY), results.map { it.status })
         } finally { owner.close(); Looper.drain() }
     }
+    @Test fun sdkDiagnosticUsesActualBoundaryAndWhitelistWithoutPayload() {
+        SDK.reset()
+        val owner = driver()
+        var result: VerificationResult? = null
+        try {
+            owner.initialize { result = it }
+            SDK.initCallback!!.onResult(2005, "secret raw content"); Looper.drain()
+            assertEquals(VerificationStage.INITIALIZE, result?.diagnostic?.stage)
+            assertEquals(VerificationCodeSource.SDK, result?.diagnostic?.codeSource)
+            assertEquals(2005, result?.diagnostic?.vendorCode)
+            owner.preLogin { result = it }
+            SDK.preLoginCallback!!(2005, "secret raw content", org.json.JSONObject()); Looper.drain()
+            assertEquals(VerificationStage.PRE_LOGIN, result?.diagnostic?.stage)
+            assertNull(result?.diagnostic?.carrier)
+            assertEquals(VerificationStatus.FAILED, result?.status)
+            owner.authenticate({}, { result = it })
+            SDK.loginCallback!!(6000, "secret token", "CT", null); Looper.drain()
+            assertEquals(VerificationStage.LOGIN_AUTH, result?.diagnostic?.stage)
+            assertEquals("CT", result?.diagnostic?.carrier)
+            assertEquals("secret token", result?.token)
+            owner.authenticate({}, { result = it })
+            SDK.loginCallback!!(2005, "secret raw content", "raw-carrier", null); Looper.drain()
+            assertEquals(2005, result?.diagnostic?.vendorCode)
+            assertNull(result?.diagnostic?.carrier)
+            assertNull(result?.diagnostic?.carrierCode)
+            assertNull(result?.token)
+        } finally { owner.close(); Looper.drain() }
+    }
+
 }

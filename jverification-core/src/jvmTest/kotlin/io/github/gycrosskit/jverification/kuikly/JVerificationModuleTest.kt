@@ -1,7 +1,7 @@
 package io.github.gycrosskit.jverification.kuikly
 
 import com.tencent.kuikly.core.nvi.serialization.json.JSONObject
-import io.github.gycrosskit.jverification.VerificationStatus
+import io.github.gycrosskit.jverification.*
 import kotlin.test.*
 
 class JVerificationModuleTest {
@@ -41,4 +41,26 @@ class JVerificationModuleTest {
         assertEquals(2, events.size)
         module.dispose()
     }
+    @Test fun optionalDiagnosticRoundTripAndOldReceiverFallback() {
+        val module = JVerificationModule()
+        var result: VerificationResult? = null
+        module.preLogin { result = it }
+        module.calls.last().deliver(JSONObject().apply {
+            put("status", "FAILED"); put("code", 2005)
+            put("diagnostic", JSONObject().apply {
+                put("stage", "INITIALIZE"); put("codeSource", "SDK"); put("vendorCode", 2005)
+                put("carrier", "raw-secret"); put("content", "secret"); put("carrierCode", "unverified")
+            })
+        })
+        assertEquals(VerificationStage.INITIALIZE, result?.diagnostic?.stage)
+        assertEquals(VerificationCodeSource.SDK, result?.diagnostic?.codeSource)
+        assertEquals(2005, result?.diagnostic?.vendorCode)
+        assertNull(result?.diagnostic?.carrier)
+        assertNull(result?.diagnostic?.carrierCode)
+        module.initialize { result = it }
+        module.calls.last().deliver(JSONObject().apply { put("status", "READY"); put("code", 8000) })
+        assertNull(result?.diagnostic)
+        module.dispose()
+    }
+
 }

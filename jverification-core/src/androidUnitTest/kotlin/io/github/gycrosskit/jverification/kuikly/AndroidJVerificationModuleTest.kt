@@ -61,6 +61,22 @@ class AndroidJVerificationModuleTest {
         driver.opened!!(); driver.result!!(VerificationResult(VerificationStatus.TOKEN, 6000, "late"))
         assertEquals(2, replies.size); assertEquals("token", replies.last().getString("token"))
     }
+    @Test fun terminalReplyProjectsOnlyControlledDiagnosticFields() {
+        val driver = Driver(); val module = AndroidJVerificationModule { driver }
+        var reply: JSONObject? = null
+        module.call("authenticate", "{\"consentGranted\":true}") { reply = JSONObject(it as String) }
+        driver.result!!(VerificationResult(VerificationStatus.FAILED, 2005, carrier = "raw-carrier",
+            diagnostic = VerificationDiagnostic(VerificationStage.INITIALIZE, VerificationCodeSource.SDK, 2005, "raw-carrier")))
+        val diagnostic = requireNotNull(reply).getJSONObject("diagnostic")
+        assertEquals("INITIALIZE", diagnostic.getString("stage"))
+        assertEquals("SDK", diagnostic.getString("codeSource"))
+        assertEquals(2005, diagnostic.getInt("vendorCode"))
+        assertFalse(diagnostic.has("carrier")); assertFalse(diagnostic.has("carrierCode"))
+        assertFalse(diagnostic.has("token")); assertFalse(diagnostic.has("content"))
+        assertFalse(requireNotNull(reply).has("token"))
+        module.onDestroy()
+    }
+
     @Test fun factoryShutdownClosesUnadoptedDriverWithoutStartingSdk() {
         for (destroy in listOf(true, false)) {
             val driver = Driver()

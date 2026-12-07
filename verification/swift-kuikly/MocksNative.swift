@@ -1,5 +1,14 @@
 import Foundation
-public struct JVerificationReply { public let code: Int; public let token: String?; public let carrier: String? }
+public struct JVerificationDiagnostic {
+    public let bridgeValue: [String: Any]
+}
+public struct JVerificationReply {
+    public let code: Int; public let token: String?; public let carrier: String?
+    public let diagnostic: JVerificationDiagnostic?
+    init(code: Int, token: String?, carrier: String?, diagnostic: JVerificationDiagnostic? = nil) {
+        self.code = code; self.token = token; self.carrier = carrier; self.diagnostic = diagnostic
+    }
+}
 public final class JVerificationNativeClient {
     public typealias Completion = (JVerificationReply) -> Void
     var reply: Completion?; var opened: (() -> Void)?; var closes = 0; var cancels = 0; var revokes = 0; var starts = 0

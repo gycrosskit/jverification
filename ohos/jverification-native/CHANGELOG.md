@@ -1,3 +1,9 @@
+## 1.0.6
+
+- 原生及 Kuikly 认证回执增加可选 diagnostic，保留实际初始化、预取号、授权阶段和 SDK/GY 码源；SDK 主码与本地等待超时分别交付。
+- `@jg/verify 1.2.2` 的 operatorMsg 未约定稳定结构，不解析运营商或子码；不将原文或 Token 写入诊断字段，原生命周期和凭据交付规则保持。
+- 受信私 OHPM 发布候选 `@gycrosskit/jverification-native@1.0.6`，来源 Tag `har-1.0.6`；固定 Renderer `2.29.1` 与厂商依赖不变，发布和真实 Registry 消费另行验收。
+
 ## 1.0.4
 
 - 与 Maven、iOS Git Pod 统一候选版本 `1.0.4`，只发布到受信私 OHPM；旧 `1.0.3` 制品和记录保留。

@@ -80,6 +80,7 @@ public final class JVerificationModule: KRBaseModule {
             var value: [String: Any] = ["status": Self.status(result, login: method == "authenticate"), "code": result.code]
             if value["status"] as? String == "TOKEN" { value["token"] = result.token }
             value["carrier"] = result.carrier
+            value["diagnostic"] = result.diagnostic?.bridgeValue
             self.deliver(value, callback: callback)
         }
         switch method {
