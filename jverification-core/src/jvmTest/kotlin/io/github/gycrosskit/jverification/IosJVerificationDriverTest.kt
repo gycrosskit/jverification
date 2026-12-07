@@ -28,4 +28,20 @@ class IosJVerificationDriverTest {
             }
         }
     }
+    @Test fun diagnosticBridgePreservesNativeInitializationBoundary() {
+        val driver = IosJVerificationDriver(
+            invokeNative = { _, _, reply -> reply(2005, "secret", "raw-carrier", "INITIALIZE", "SDK", 2005, "CM") },
+            cancelNative = {}, clearCacheNative = {}, closeNative = {},
+        )
+        var result: VerificationResult? = null
+        driver.authenticate({}, { result = it })
+        assertEquals(VerificationStatus.FAILED, result?.status)
+        assertEquals(VerificationStage.INITIALIZE, result?.diagnostic?.stage)
+        assertEquals(VerificationCodeSource.SDK, result?.diagnostic?.codeSource)
+        assertEquals(2005, result?.diagnostic?.vendorCode)
+        assertEquals("CM", result?.diagnostic?.carrier)
+        assertNull(result?.diagnostic?.carrierCode)
+        assertNull(result?.token)
+    }
+
 }

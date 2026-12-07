@@ -116,3 +116,16 @@ unavailable.hrv_call(withMethod: "initialize", params: "{\"consentGranted\":true
 }
 precondition(rejected, "Missing host configuration must return unsupported without creating SDK")
 unavailable.invalidate()
+
+let diagnosticModule = JVerificationModule()
+let diagnosticNative = JVerificationNativeClient()
+JVerificationModule.clientFactory = { diagnosticNative }
+var diagnosticReply: [String: Any]?
+_ = diagnosticModule.hrv_call(withMethod: "authenticate", params: "{\"consentGranted\":true}") { diagnosticReply = $0 as? [String: Any] }
+diagnosticNative.reply?(JVerificationReply(code: 2005, token: nil, carrier: nil,
+    diagnostic: JVerificationDiagnostic(bridgeValue: ["stage": "INITIALIZE", "codeSource": "SDK", "vendorCode": 2005])))
+let projectedDiagnostic = diagnosticReply?["diagnostic"] as? [String: Any]
+precondition(projectedDiagnostic?["stage"] as? String == "INITIALIZE")
+precondition(projectedDiagnostic?["vendorCode"] as? Int == 2005)
+precondition(diagnosticReply?["token"] == nil)
+diagnosticModule.invalidate()

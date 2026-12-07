@@ -1,6 +1,16 @@
 import { common } from '@kit.AbilityKit';
 import { JVerificationInterface as SDK, JVerificationLoginSettings, JVerifyUIConfig } from '@jg/verify';
 
+/** 诊断字段只允许受控阶段、码源、SDK整数主码与运营商白名单。 */
+export interface GycVerificationDiagnostic {
+  stage: string;
+  codeSource: string;
+  vendorCode?: number;
+  carrier?: string;
+  // 当前 @jg/verify 1.2.2 回调没有已核实结构化子码；缺失表示未知。
+  carrierCode?: number;
+}
+
 /** 归一 SDK 回执；只在 TOKEN 携带敏感凭据，不记录日志或持久化。 */
 export interface GycVerificationReply {
   /** READY 是准备成功；TOKEN 才能向宿主后端换票。 */
@@ -11,6 +21,7 @@ export interface GycVerificationReply {
   token?: string;
   /** 可选运营商标识，不证明业务身份。 */
   carrier?: string;
+  diagnostic?: GycVerificationDiagnostic;
 }
 
 /** 进程唯一实例；宿主提供 NavPathStack、UIContext、品牌配置和同意状态。 */
@@ -44,7 +55,7 @@ export class GycJVerificationService {
   async initialize(consentGranted: boolean): Promise<GycVerificationReply> {
     if (!consentGranted) { this.revokeConsent(); return this.reply('CONSENT_REQUIRED'); }
     this.consent = true;
-    return this.perform(10_000, async (attempt: number): Promise<GycVerificationReply> => {
+    return this.perform('INITIALIZE', 10_000, async (attempt: number): Promise<GycVerificationReply> => {
       if (SDK.isInitSuccess()) return this.reply('READY', 8000);
       if (!GycJVerificationService.initializing) {
         GycJVerificationService.initializedKey = this.appKey;
@@ -59,7 +70,7 @@ export class GycJVerificationService {
         }).catch(() => {});
       }
       const code = await GycJVerificationService.initializing;
-      return this.reply(code === 8000 ? 'READY' : 'FAILED', code);
+      return this.reply(code === 8000 ? 'READY' : 'FAILED', code, 'INITIALIZE', 'SDK');
     });
   }
 
@@ -75,11 +86,11 @@ export class GycJVerificationService {
   /** 同意之后预取号，等待最多 10000 毫秒。 */
   async preLogin(): Promise<GycVerificationReply> {
     if (!this.consent) return this.reply('CONSENT_REQUIRED');
-    return this.perform(10_000, async (attempt: number): Promise<GycVerificationReply> => {
+    return this.perform('PRE_LOGIN', 10_000, async (attempt: number): Promise<GycVerificationReply> => {
       if (!this.consent || !SDK.isInitSuccess() || !await SDK.checkVerifyEnable()) return this.reply('UNSUPPORTED');
       if (!this.current(attempt)) return this.reply('CANCELED');
       return new Promise<GycVerificationReply>((resolve) => {
-        SDK.prelogin((code: number) => resolve(this.reply(code === 7000 ? 'READY' : 'FAILED', code)), 10_000);
+        SDK.prelogin((code: number) => resolve(this.reply(code === 7000 ? 'READY' : 'FAILED', code, 'PRE_LOGIN', 'SDK')), 10_000);
       });
     });
   }
@@ -91,7 +102,7 @@ export class GycJVerificationService {
     const result = await this.initialize(true);
     if (result.status !== 'READY') return result;
     if (!this.current(expected)) return this.reply('CANCELED');
-    return this.perform(120_000, async (attempt: number): Promise<GycVerificationReply> => {
+    return this.perform('LOGIN_AUTH', 120_000, async (attempt: number): Promise<GycVerificationReply> => {
       if (!this.consent || !await SDK.checkVerifyEnable()) return this.reply('UNSUPPORTED');
       if (!this.current(attempt)) return this.reply('CANCELED');
       SDK.setCustomUIWithConfig(this.uiConfig());
@@ -112,8 +123,9 @@ export class GycJVerificationService {
           if (!this.current(attempt)) return;
           this.loginActive = false;
           if (code === 6000 && content.trim().length > 0) {
-            resolve({ status: 'TOKEN', code, token: content, carrier });
-          } else resolve(this.reply(code === 6002 ? 'CANCELED' : 'FAILED', code));
+            const result = this.reply('TOKEN', code, 'LOGIN_AUTH', 'SDK');
+            result.token = content; result.carrier = carrier; resolve(result);
+          } else resolve(this.reply(code === 6002 ? 'CANCELED' : 'FAILED', code, 'LOGIN_AUTH', 'SDK'));
         });
       });
     });
@@ -140,12 +152,12 @@ export class GycJVerificationService {
     if (GycJVerificationService.owner === this) GycJVerificationService.owner = null;
   }
 
-  private perform(timeout: number, action: (attempt: number) => Promise<GycVerificationReply>): Promise<GycVerificationReply> {
-    if (this.closed) return Promise.resolve(this.reply('CLOSED'));
-    if (!this.consent) return Promise.resolve(this.reply('CONSENT_REQUIRED'));
+  private perform(stage: string, timeout: number, action: (attempt: number) => Promise<GycVerificationReply>): Promise<GycVerificationReply> {
+    if (this.closed) return Promise.resolve(this.reply('CLOSED', 0, stage));
+    if (!this.consent) return Promise.resolve(this.reply('CONSENT_REQUIRED', 0, stage));
     if (this.pending || (GycJVerificationService.owner && GycJVerificationService.owner !== this) ||
       (GycJVerificationService.initializedKey && GycJVerificationService.initializedKey !== this.appKey)) {
-      return Promise.resolve(this.reply('BUSY'));
+      return Promise.resolve(this.reply('BUSY', 0, stage));
     }
     GycJVerificationService.owner = this;
     const attempt = ++this.generation;
@@ -155,19 +167,29 @@ export class GycJVerificationService {
         if (!this.current(attempt)) return;
         this.pending = null;
         this.cancel();
-        resolve(this.reply('TIMEOUT'));
+        resolve(this.reply('TIMEOUT', 0, stage));
       }, timeout);
       action(attempt).then((result: GycVerificationReply) => {
         if (!this.current(attempt)) return;
         clearTimeout(this.timer); this.timer = -1; this.pending = null;
+        if (!result.diagnostic) result.diagnostic = { stage, codeSource: 'GY' };
         resolve(result);
       }).catch(() => {
         if (!this.current(attempt)) return;
-        this.pending = null; this.cancel(); resolve(this.reply('FAILED'));
+        this.pending = null; this.cancel(); resolve(this.reply('FAILED', 0, stage));
       });
     });
   }
 
   private current(attempt: number): boolean { return !this.closed && this.consent && this.generation === attempt; }
-  private reply(status: string, code: number = 0): GycVerificationReply { return { status, code }; }
+  private reply(status: string, code: number = 0, stage?: string, codeSource: string = 'GY'): GycVerificationReply {
+    const result: GycVerificationReply = { status, code };
+    if (stage) {
+      const diagnostic: GycVerificationDiagnostic = { stage, codeSource };
+      if (codeSource === 'SDK') diagnostic.vendorCode = code;
+      // operatorMsg 是未约定结构的文本，不能作为运营商或子码解析。
+      result.diagnostic = diagnostic;
+    }
+    return result;
+  }
 }

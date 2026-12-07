@@ -5,12 +5,13 @@ const path = require('node:path');
 const ts = require(process.env.TYPESCRIPT_PATH || '/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/ets/build-tools/ets-loader/node_modules/typescript');
 const source = fs.readFileSync(path.join(__dirname, '../ohos/jverification-native/src/main/ets/GycJVerificationService.ets'), 'utf8');
 const exportsObject = {}, timers = new Map(), checks = [], logins = [];
+let preCode = 7000, holdPre = false, preCallback;
 let initCallback, initialized = false, initCalls = 0, preCalls = 0, dismissed = 0, cleared = 0, timerID = 0;
 const sdk = {
   init(_, key, callback) { initCalls++; initCallback = callback; },
   isInitSuccess() { return initialized; },
   checkVerifyEnable() { return new Promise(resolve => checks.push(resolve)); },
-  prelogin(callback) { preCalls++; callback(7000); },
+  prelogin(callback) { preCalls++; preCallback = callback; if (!holdPre) callback(preCode); },
   setCustomUIWithConfig() {},
   loginAuth(settings, callback) { logins.push({ callback, event: settings.authPageEventListener }); },
   dismissLoginAuthActivity() { dismissed++; },
@@ -26,10 +27,18 @@ const settle = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(
 const Service = exportsObject.GycJVerificationService;
 const make = () => new Service({}, 'host-key', () => ({}), {}, () => ({}));
 (async () => {
+  const failedInit = make();
+  const initFailure = failedInit.prepare(true); initCallback(2005);
+  const initDiagnostic = await initFailure;
+  assert.equal(initDiagnostic.status, 'FAILED');
+  assert.equal(initDiagnostic.diagnostic.stage, 'INITIALIZE');
+  assert.equal(initDiagnostic.diagnostic.codeSource, 'SDK');
+  assert.equal(initDiagnostic.diagnostic.vendorCode, 2005);
+  assert.equal(preCalls, 0); failedInit.close();
   const first = make(), other = make();
   assert.equal((await first.prepare(false)).status, 'CONSENT_REQUIRED');
   assert.equal((await first.preLogin()).status, 'CONSENT_REQUIRED');
-  assert.equal(initCalls, 0);
+  assert.equal(initCalls, 1);
   const initializing = first.prepare(true);
   assert.equal((await other.initialize(true)).status, 'BUSY');
   other.close();
@@ -52,7 +61,25 @@ const make = () => new Service({}, 'host-key', () => ({}), {}, () => ({}));
   assert.equal((await revokedGap).status, 'CANCELED');
   assert.equal(checks.length, 0);
   const ready = service.prepare(true); await settle(); checks.shift()(true);
-  assert.equal((await ready).status, 'READY');
+  const prepared = await ready;
+  assert.equal(prepared.status, 'READY');
+  assert.equal(prepared.diagnostic.stage, 'PRE_LOGIN');
+  assert.equal(prepared.diagnostic.codeSource, 'SDK');
+  preCode = 2005;
+  const preFailure = service.prepare(true); await settle(); checks.shift()(true);
+  const preFailed = await preFailure;
+  assert.equal(preFailed.diagnostic.vendorCode, 2005);
+  assert.equal(preFailed.diagnostic.stage, 'PRE_LOGIN');
+  preCode = 7000;
+  holdPre = true;
+  const preTimeout = service.prepare(true); await settle(); checks.shift()(true); await settle();
+  [...timers.values()][0]();
+  const preTimedOut = await preTimeout;
+  assert.equal(preTimedOut.status, 'TIMEOUT');
+  assert.equal(preTimedOut.diagnostic.stage, 'PRE_LOGIN');
+  assert.equal(preTimedOut.diagnostic.codeSource, 'GY');
+  assert.equal(preTimedOut.diagnostic.vendorCode, undefined);
+  preCallback(7000); holdPre = false; await settle();
   assert.equal(logins.length, 0);
   let lateOpened = 0;
   const auth = service.authenticate(true, () => lateOpened++); await settle(); checks.shift()(true); await settle();
@@ -62,7 +89,7 @@ const make = () => new Service({}, 'host-key', () => ({}), {}, () => ({}));
   stale.event(2); stale.callback(6000, 'secret-token', 'carrier'); await settle();
   assert.equal(dismissed, 1);
   assert.equal(lateOpened, 0);
-  for (const code of [6000, 6002, 6001]) {
+  for (const code of [6000, 6002, 6001, 2005]) {
     const events = [];
     const result = service.authenticate(true, () => events.push('opened'));
     await settle(); checks.shift()(true); await settle();
@@ -72,8 +99,15 @@ const make = () => new Service({}, 'host-key', () => ({}), {}, () => ({}));
     assert.deepEqual(events, ['opened']);
     let completed = false; result.then(() => completed = true); await settle();
     assert.equal(completed, false);
-    login.callback(code, 'secret-token', 'carrier');
-    events.push((await result).status); login.event(2);
+    login.callback(code, 'secret-token', code === 6000 ? 'CM' : 'raw-carrier');
+    const reply = await result;
+    assert.equal(reply.diagnostic.stage, 'LOGIN_AUTH');
+    assert.equal(reply.diagnostic.codeSource, 'SDK');
+    assert.equal(reply.diagnostic.vendorCode, code);
+    assert.equal(reply.diagnostic.carrier, undefined);
+    assert.equal(reply.diagnostic.carrierCode, undefined);
+    assert.equal(JSON.stringify(reply.diagnostic).includes('secret'), false);
+    events.push(reply.status); login.event(2);
     assert.deepEqual(events, ['opened', code === 6000 ? 'TOKEN' : code === 6002 ? 'CANCELED' : 'FAILED']);
   }
   const failedEvents = [];
@@ -91,7 +125,11 @@ const make = () => new Service({}, 'host-key', () => ({}), {}, () => ({}));
   assert.deepEqual(failedEvents, []);
   const timeout = service.authenticate(true, () => failedEvents.push('opened')); await settle(); checks.shift()(true); await settle();
   [...timers.values()][0]();
-  assert.equal((await timeout).status, 'TIMEOUT');
+  const timedOut = await timeout;
+  assert.equal(timedOut.status, 'TIMEOUT');
+  assert.equal(timedOut.diagnostic.stage, 'LOGIN_AUTH');
+  assert.equal(timedOut.diagnostic.codeSource, 'GY');
+  assert.equal(timedOut.diagnostic.vendorCode, undefined);
   logins.shift().event(2);
   assert.deepEqual(failedEvents, []);
   const closing = service.authenticate(true, () => failedEvents.push('opened'));

@@ -1,6 +1,29 @@
 import Foundation
 import UIKit
 
+public enum JVerificationStage: String { case initialize = "INITIALIZE", preLogin = "PRE_LOGIN", loginAuth = "LOGIN_AUTH" }
+public enum JVerificationCodeSource: String { case sdk = "SDK", gy = "GY" }
+
+/// 受控诊断投影；不承载厂商 content、token 或原始字典。
+public struct JVerificationDiagnostic {
+    public let stage: JVerificationStage
+    public let codeSource: JVerificationCodeSource
+    public let vendorCode: Int?
+    public let carrier: String?
+    /// 当前锁定 SDK 未核实稳定结构化来源，保持 nil。
+    public var carrierCode: Int? { nil }
+    public init(stage: JVerificationStage, codeSource: JVerificationCodeSource, vendorCode: Int? = nil, carrier: String? = nil) {
+        self.stage = stage; self.codeSource = codeSource
+        self.vendorCode = codeSource == .sdk ? vendorCode : nil
+        self.carrier = ["CM", "CU", "CT"].contains(carrier ?? "") ? carrier : nil
+    }
+    public var bridgeValue: [String: Any] {
+        var value: [String: Any] = ["stage": stage.rawValue, "codeSource": codeSource.rawValue]
+        value["vendorCode"] = vendorCode; value["carrier"] = carrier
+        return value
+    }
+}
+
 /// 厂商回执；description 仅保留 code，token 不写日志或持久化。
 public struct JVerificationReply: CustomStringConvertible {
     /// 厂商结果码或组件负值：同意 -10、忙 -11、关闭 -12、不支持 -13、超时 -14。
@@ -9,6 +32,10 @@ public struct JVerificationReply: CustomStringConvertible {
     public let token: String?
     /// 厂商运营商标识，可为空，不代表登录身份。
     public let carrier: String?
+    public let diagnostic: JVerificationDiagnostic?
+    public init(code: Int, token: String?, carrier: String?, diagnostic: JVerificationDiagnostic? = nil) {
+        self.code = code; self.token = token; self.carrier = carrier; self.diagnostic = diagnostic
+    }
     /// 脱敏日志说明，不包含 token 或 carrier。
     public var description: String { "JVerificationReply(code=\(code))" }
 }
@@ -21,7 +48,7 @@ public final class JVerificationNativeClient {
     private static var initializedKey: String?
     private static var initializing = false
     private static var initialized = false
-    private static var waiters: [UUID: (Int) -> Void] = [:]
+    private static var waiters: [UUID: (Int?) -> Void] = [:]
     private let appKey: String
     private let production: Bool
     private let presenter: () -> UIViewController?
@@ -33,6 +60,7 @@ public final class JVerificationNativeClient {
     private var consent = false
     private var closed = false
     private var loginActive = false
+    private var activeStage: JVerificationStage = .initialize
     private let waiterID = UUID()
 
     /// Main 使用；宿主提供可见 presenter、品牌 UI 和首次初始化前的采集开关。production 由发布环境决定。
@@ -61,11 +89,11 @@ public final class JVerificationNativeClient {
         precondition(Thread.isMainThread)
         if !consentGranted { revokeConsent(); completion(reply(-10)); return }
         consent = true
-        guard let attempt = begin(timeout: 10, completion: completion) else { return }
+        guard let attempt = begin(stage: .initialize, timeout: 10, completion: completion) else { return }
         if Self.initialized { finish(reply(8000), attempt: attempt); return }
         Self.waiters[waiterID] = { [weak self] code in
             guard let self = self else { return }
-            self.finish(self.reply(code), attempt: attempt)
+            self.finish(self.reply(code ?? -1, stage: .initialize, source: .sdk, vendorCode: code), attempt: attempt)
         }
         if Self.initializing { return }
         Self.initializing = true
@@ -76,7 +104,7 @@ public final class JVerificationNativeClient {
         config.isProduction = production
         config.timeout = 10_000
         config.authBlock = { result in
-            let code = (result["code"] as? NSNumber)?.intValue ?? -1
+            let code = (result["code"] as? NSNumber)?.intValue
             DispatchQueue.main.async {
                 Self.initializing = false
                 Self.initialized = code == 0 || code == 8000
@@ -90,14 +118,14 @@ public final class JVerificationNativeClient {
 
     /// 同意与初始化已成功时预取号；不展示页面，最长等待 10 秒。
     public func preLogin(completion: @escaping Completion) {
-        guard let attempt = begin(timeout: 10, completion: completion) else { return }
+        guard let attempt = begin(stage: .preLogin, timeout: 10, completion: completion) else { return }
         guard consent && Self.initialized && JVERIFICATIONService.checkVerifyEnable() else {
             finish(reply(-13), attempt: attempt); return
         }
         JVERIFICATIONService.preLogin(10_000) { [weak self] result in
             DispatchQueue.main.async {
                 guard let self = self else { return }
-                self.finish(self.reply((result["code"] as? NSNumber)?.intValue ?? -1), attempt: attempt)
+                self.finish(self.reply((result["code"] as? NSNumber)?.intValue ?? -1, stage: .preLogin, source: .sdk, vendorCode: (result["code"] as? NSNumber)?.intValue, carrier: result["operator"] as? String), attempt: attempt)
             }
         }
     }
@@ -116,7 +144,7 @@ public final class JVerificationNativeClient {
             return
         }
         consent = true
-        guard let attempt = begin(timeout: 120, completion: completion) else { return }
+        guard let attempt = begin(stage: .loginAuth, timeout: 120, completion: completion) else { return }
         guard consent && Self.initialized && JVERIFICATIONService.checkVerifyEnable(),
               let controller = presenter(), controller.viewIfLoaded?.window != nil else {
             finish(reply(-13), attempt: attempt); return
@@ -129,11 +157,12 @@ public final class JVerificationNativeClient {
                 DispatchQueue.main.async {
                     guard let self = self, self.generation == attempt else { return }
                     self.loginActive = false
-                    let code = (result["code"] as? NSNumber)?.intValue ?? -1
+                    let code = (result["code"] as? NSNumber)?.intValue
                     let token = result["loginToken"] as? String
-                    self.finish(JVerificationReply(code: code,
+                    self.finish(JVerificationReply(code: code ?? -1,
                         token: code == 6000 && token?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? token : nil,
-                        carrier: result["operator"] as? String), attempt: attempt)
+                        carrier: result["operator"] as? String,
+                        diagnostic: JVerificationDiagnostic(stage: .loginAuth, codeSource: .sdk, vendorCode: code, carrier: result["operator"] as? String)), attempt: attempt)
                 }
             }, actionBlock: { [weak self] type, _ in
                 DispatchQueue.main.async {
@@ -174,15 +203,16 @@ public final class JVerificationNativeClient {
         if Self.owner === self { Self.owner = nil }
     }
 
-    private func begin(timeout: TimeInterval, completion: @escaping Completion) -> Int? {
+    private func begin(stage: JVerificationStage, timeout: TimeInterval, completion: @escaping Completion) -> Int? {
         precondition(Thread.isMainThread)
-        if closed { completion(reply(-12)); return nil }
-        if !consent { completion(reply(-10)); return nil }
+        if closed { completion(reply(-12, stage: stage)); return nil }
+        if !consent { completion(reply(-10, stage: stage)); return nil }
         if pending != nil || (Self.owner != nil && Self.owner !== self) ||
             (Self.initializedKey != nil && Self.initializedKey != appKey) {
-            completion(reply(-11)); return nil
+            completion(reply(-11, stage: stage)); return nil
         }
         Self.owner = self
+        activeStage = stage
         pending = completion
         generation += 1
         let attempt = generation
@@ -204,5 +234,8 @@ public final class JVerificationNativeClient {
         callback?(result)
     }
 
-    private func reply(_ code: Int) -> JVerificationReply { JVerificationReply(code: code, token: nil, carrier: nil) }
+    private func reply(_ code: Int, stage: JVerificationStage? = nil, source: JVerificationCodeSource = .gy, vendorCode: Int? = nil, carrier: String? = nil) -> JVerificationReply {
+        JVerificationReply(code: code, token: nil, carrier: carrier,
+            diagnostic: JVerificationDiagnostic(stage: stage ?? activeStage, codeSource: source, vendorCode: vendorCode, carrier: carrier))
+    }
 }

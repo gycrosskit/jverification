@@ -8,23 +8,54 @@ func drain() { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
 var denied = false
 client.authenticate(consentGranted: false) { denied = $0.code == -10 }
 precondition(denied && JVERIFICATIONService.setupCalls == 0)
-JVERIFICATIONService.reply = ["code": 6000, "loginToken": "direct-token"]
+JVERIFICATIONService.setupCode = 2005
+var initFailure: JVerificationReply?
+client.prepare(consentGranted: true) { initFailure = $0 }
+drain()
+precondition(initFailure?.code == 2005 && initFailure?.diagnostic?.stage == .initialize)
+precondition(initFailure?.diagnostic?.codeSource == .sdk && initFailure?.diagnostic?.vendorCode == 2005)
+JVERIFICATIONService.setupCode = 8000
+JVERIFICATIONService.reply = ["code": 6000, "loginToken": "direct-token", "operator": "CM"]
 var authenticated = false
 client.authenticate(consentGranted: true) { authenticated = $0.token == "direct-token" }
 drain()
-precondition(authenticated && JVERIFICATIONService.setupCalls == 1,
+precondition(authenticated && JVERIFICATIONService.setupCalls == 2,
     "Direct authenticate must initialize before authorization without a host wrapper")
 client.revokeConsent()
 authenticated = false
 client.authenticate(consentGranted: true) { authenticated = $0.token == "direct-token" }
 drain()
-precondition(authenticated && JVERIFICATIONService.setupCalls == 1,
+precondition(authenticated && JVERIFICATIONService.setupCalls == 2,
     "Explicit consent must allow retry without another SDK setup")
+JVERIFICATIONService.preReply = ["code": 7000, "operator": "CT"]
+client.prepare(consentGranted: true) {
+    precondition($0.diagnostic?.stage == .preLogin && $0.diagnostic?.codeSource == .sdk)
+    precondition($0.diagnostic?.vendorCode == 7000 && $0.diagnostic?.carrier == "CT")
+}
+drain()
+JVERIFICATIONService.reply = ["code": 2005, "content": "raw secret", "operator": "raw-carrier"]
+client.authenticate(consentGranted: true) {
+    precondition($0.code == 2005 && $0.token == nil)
+    precondition($0.diagnostic?.stage == .loginAuth && $0.diagnostic?.codeSource == .sdk)
+    precondition($0.diagnostic?.vendorCode == 2005 && $0.diagnostic?.carrier == nil && $0.diagnostic?.carrierCode == nil)
+    precondition(!$0.description.contains("secret"))
+}
+drain()
+JVERIFICATIONService.preReply = nil
+var timeout: JVerificationReply?
+client.preLogin { timeout = $0 }
+RunLoop.main.run(until: Date().addingTimeInterval(10.1))
+precondition(timeout?.code == -14 && timeout?.diagnostic?.stage == .preLogin)
+precondition(timeout?.diagnostic?.codeSource == .gy && timeout?.diagnostic?.vendorCode == nil)
+JVERIFICATIONService.latePreReply?(["code": 7000]); drain()
+precondition(timeout?.code == -14, "Late SDK result must not replace GY timeout")
 for token in ["", " \t\n", "\u{00a0}\u{2003}", " token "] {
     JVERIFICATIONService.reply = ["code": 6000, "loginToken": token]
     var received = false
+    JVERIFICATIONService.reply["operator"] = "CM"
     client.authenticate(consentGranted: true) {
         received = true
+        precondition($0.diagnostic?.carrier == "CM" && $0.diagnostic?.stage == .loginAuth)
         precondition($0.token == (token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : token))
         precondition(!$0.description.contains("token"))
     }
