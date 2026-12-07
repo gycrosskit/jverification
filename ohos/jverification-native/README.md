@@ -11,3 +11,7 @@
 ```sh
 ohpm install @gycrosskit/jverification-native@1.0.4
 ```
+
+### 一期诊断源码候选（未发布）
+
+`GycVerificationReply.diagnostic` 可选返回实际 `INITIALIZE/PRE_LOGIN/LOGIN_AUTH`、`SDK/GY` 和真实 SDK 主码。Kuikly Module 原样沿终态回执交付，业务状态及 token 规则不变。SDK `2005` 保持 `FAILED`，本地等待超时为 `TIMEOUT + GY`。锁定 `@jg/verify 1.2.2` 的第三参数 `operatorMsg` 未约定结构，诊断不解析其中运营商或子码；`carrier/carrierCode` 未知时省略，不记录原文。当前渠道不自动包含候选字段，见[统一功能合同](../../docs/功能与平台差异.md#一期业务诊断源码候选)。

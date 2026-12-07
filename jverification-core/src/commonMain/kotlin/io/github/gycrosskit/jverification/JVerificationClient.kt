@@ -16,6 +16,24 @@ enum class VerificationStatus {
     READY, TOKEN, CONSENT_REQUIRED, CANCELED, TIMEOUT, BUSY, CLOSED, UNSUPPORTED, FAILED
 }
 
+/** 诊断取证边界；prepare 的失败可来自 INITIALIZE，不能按宿主调用名推断。 */
+enum class VerificationStage { INITIALIZE, PRE_LOGIN, LOGIN_AUTH }
+
+/** SDK 是真实厂商回调，GY 是组件本地等待/前置拒绝；缺诊断表示未知。 */
+enum class VerificationCodeSource { SDK, GY }
+
+/** 仅含受控字段，禁止放入 SDK content、token 或原始回执。carrierCode 无可靠来源时为空。 */
+class VerificationDiagnostic(
+    val stage: VerificationStage,
+    val codeSource: VerificationCodeSource,
+    val vendorCode: Int? = null,
+    carrier: String? = null,
+    val carrierCode: Int? = null,
+) {
+    val carrier: String? = carrier?.takeIf { it in setOf("CM", "CU", "CT") }
+    init { require(codeSource == VerificationCodeSource.SDK || vendorCode == null) }
+}
+
 /**
  * Token 只交给宿主后端换票；toString 不输出 token、carrier 或 SDK content。
  * @property status 组件归一结果，TOKEN 必须携带非空凭据；其他状态禁止携带 token。
@@ -28,7 +46,12 @@ class VerificationResult(
     val vendorCode: Int = 0,
     val token: String? = null,
     val carrier: String? = null,
+    val diagnostic: VerificationDiagnostic?,
 ) {
+    /** 保留旧四参数及 Kotlin 默认参数构造器，旧二进制调用方无需同步升级。 */
+    constructor(status: VerificationStatus, vendorCode: Int = 0, token: String? = null, carrier: String? = null) :
+        this(status, vendorCode, token, carrier, null)
+
     init {
         require(if (status == VerificationStatus.TOKEN) !token.isNullOrBlank() else token == null)
     }
@@ -89,11 +112,13 @@ class JVerificationClient(
         consent = true
         busy = true
         val attempt = generation
+        var stage = VerificationStage.INITIALIZE
         try {
             val initialized = await(prepareTimeoutMillis) { _, reply -> driver.initialize(reply) }
             if (initialized.status != VerificationStatus.READY) return@withContext initialized
             if (!consent || generation != attempt) return@withContext VerificationResult(VerificationStatus.CANCELED)
             // 预取号不会拉起授权页；认证也不会偷偷改变宿主的同意状态。
+            stage = if (login) VerificationStage.LOGIN_AUTH else VerificationStage.PRE_LOGIN
             val result = await(if (login) authenticationTimeoutMillis else prepareTimeoutMillis, opened) { onOpened, reply ->
                 if (login) driver.authenticate(onOpened, reply) else driver.preLogin(reply)
             }
@@ -101,13 +126,13 @@ class JVerificationClient(
             if (closed || !consent || generation != attempt) VerificationResult(VerificationStatus.CANCELED) else result
         } catch (_: TimeoutCancellationException) {
             driver.cancel()
-            VerificationResult(VerificationStatus.TIMEOUT)
+            VerificationResult(VerificationStatus.TIMEOUT, diagnostic = VerificationDiagnostic(stage, VerificationCodeSource.GY))
         } catch (error: CancellationException) {
             driver.cancel()
             throw error
         } catch (_: Exception) {
             driver.cancel()
-            VerificationResult(VerificationStatus.FAILED)
+            VerificationResult(VerificationStatus.FAILED, diagnostic = VerificationDiagnostic(stage, VerificationCodeSource.GY))
         } finally {
             pending = null
             busy = false

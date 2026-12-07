@@ -45,7 +45,7 @@ class AndroidJVerificationDriver(
         val deliver: (VerificationResult) -> Unit = { result ->
             if (!closed && attempt == generation) callback(result)
         }
-        if (SDK.isInitSuccess()) { deliver(VerificationResult(VerificationStatus.READY)); return }
+        if (SDK.isInitSuccess()) { deliver(VerificationResult(VerificationStatus.READY, diagnostic = VerificationDiagnostic(VerificationStage.INITIALIZE, VerificationCodeSource.GY))); return }
         initWaiters += deliver
         if (initializing) return
         initializing = true
@@ -55,10 +55,10 @@ class AndroidJVerificationDriver(
             val config = JVerificationConfig().apply { setjAppKey(appKey) }
             SDK.init(activity.applicationContext, 10_000, config, object : RequestCallback<String> {
                 override fun onResult(code: Int, result: String?) {
-                    main.post { finishInit(code) }
+                    main.post { finishInit(code, VerificationCodeSource.SDK) }
                 }
             })
-        } catch (_: Exception) { finishInit(-1) }
+        } catch (_: Exception) { finishInit(-1, VerificationCodeSource.GY) }
     }
 
     override fun preLogin(callback: (VerificationResult) -> Unit) {
@@ -67,7 +67,7 @@ class AndroidJVerificationDriver(
         val attempt = generation
         SDK.preLogin(activity, 10_000) { code, _, _ -> main.post {
             if (!closed && attempt == generation) callback(VerificationResult(
-                if (code == 7000) VerificationStatus.READY else VerificationStatus.FAILED, code))
+                if (code == 7000) VerificationStatus.READY else VerificationStatus.FAILED, code, diagnostic = VerificationDiagnostic(VerificationStage.PRE_LOGIN, VerificationCodeSource.SDK, code)))
         } }
     }
 
@@ -102,7 +102,8 @@ class AndroidJVerificationDriver(
                     code == 6002 -> VerificationStatus.CANCELED
                     else -> VerificationStatus.FAILED
                 }
-                callback(VerificationResult(status, code, content.takeIf { status == VerificationStatus.TOKEN }, carrier))
+                callback(VerificationResult(status, code, content.takeIf { status == VerificationStatus.TOKEN }, carrier,
+                    VerificationDiagnostic(VerificationStage.LOGIN_AUTH, VerificationCodeSource.SDK, code, carrier)))
             }
         } }
     }
@@ -142,9 +143,10 @@ class AndroidJVerificationDriver(
         var initializedKey: String? = null
         var initializing = false
         val initWaiters = mutableListOf<(VerificationResult) -> Unit>()
-        fun finishInit(code: Int) {
+        fun finishInit(code: Int, source: VerificationCodeSource) {
             initializing = false
-            val result = VerificationResult(if (code == 0 || code == 8000) VerificationStatus.READY else VerificationStatus.FAILED, code)
+            val result = VerificationResult(if (code == 0 || code == 8000) VerificationStatus.READY else VerificationStatus.FAILED, code,
+                diagnostic = VerificationDiagnostic(VerificationStage.INITIALIZE, source, code.takeIf { source == VerificationCodeSource.SDK }))
             val waiters = initWaiters.toList()
             initWaiters.clear()
             waiters.forEach { it(result) }

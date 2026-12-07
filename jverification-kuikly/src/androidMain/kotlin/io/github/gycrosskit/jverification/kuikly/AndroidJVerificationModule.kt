@@ -110,6 +110,11 @@ class AndroidJVerificationModule(private val driverFactory: () -> JVerificationD
     private fun reply(result: VerificationResult): String = JSONObject().apply {
         put("status", result.status.name); put("code", result.vendorCode)
         result.token?.let { put("token", it) }; result.carrier?.let { put("carrier", it) }
+        result.diagnostic?.let { diagnostic -> put("diagnostic", JSONObject().apply {
+            put("stage", diagnostic.stage.name); put("codeSource", diagnostic.codeSource.name)
+            diagnostic.vendorCode?.let { put("vendorCode", it) }
+            diagnostic.carrier?.let { put("carrier", it) }
+        }) }
     }.toString()
     companion object { const val NAME = "GycJVerificationModule" }
 }

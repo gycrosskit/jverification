@@ -22,8 +22,10 @@ class JVerificationClientTest {
         var cleared = false
         var reply: ((VerificationResult) -> Unit)? = null
         var opened: (() -> Unit)? = null
-        override fun initialize(callback: (VerificationResult) -> Unit) { initCalls++; callback(VerificationResult(VerificationStatus.READY)) }
-        override fun preLogin(callback: (VerificationResult) -> Unit) { preCalls++; callback(VerificationResult(VerificationStatus.READY)) }
+        var initializeResult: VerificationResult? = VerificationResult(VerificationStatus.READY)
+        var preLoginResult: VerificationResult? = VerificationResult(VerificationStatus.READY)
+        override fun initialize(callback: (VerificationResult) -> Unit) { initCalls++; initializeResult?.let(callback) }
+        override fun preLogin(callback: (VerificationResult) -> Unit) { preCalls++; preLoginResult?.let(callback) }
         override fun authenticate(opened: () -> Unit, callback: (VerificationResult) -> Unit) { authCalls++; this.opened = opened; reply = callback }
         override fun cancel() { cancelCalls++ }
         override fun clearPreLoginCache() { cleared = true }
@@ -156,4 +158,32 @@ class JVerificationClientTest {
             assertEquals(0, opened)
         }
     }
+    @Test fun timeoutCarriesActualWaitingStageWithoutInventingVendorCode() = runTest {
+        for (stage in VerificationStage.entries) {
+            val driver = Driver().apply {
+                if (stage == VerificationStage.INITIALIZE) initializeResult = null
+                if (stage == VerificationStage.PRE_LOGIN) preLoginResult = null
+            }
+            val client = JVerificationClient(driver, StandardTestDispatcher(testScheduler), 10, 10)
+            val result = if (stage == VerificationStage.LOGIN_AUTH) client.authenticate(true) else client.prepare(true)
+            assertEquals(VerificationStatus.TIMEOUT, result.status)
+            assertEquals(stage, result.diagnostic?.stage)
+            assertEquals(VerificationCodeSource.GY, result.diagnostic?.codeSource)
+            assertNull(result.diagnostic?.vendorCode)
+            assertNull(result.diagnostic?.carrierCode)
+            assertEquals(1, driver.cancelCalls)
+        }
+    }
+
+    @Test fun preparePreservesInitializationFailureAndSdk2005() = runTest {
+        val diagnostic = VerificationDiagnostic(VerificationStage.INITIALIZE, VerificationCodeSource.SDK, 2005)
+        val driver = Driver().apply { initializeResult = VerificationResult(VerificationStatus.FAILED, 2005, diagnostic = diagnostic) }
+        val client = JVerificationClient(driver, StandardTestDispatcher(testScheduler))
+        val result = client.prepare(true)
+        assertEquals(VerificationStatus.FAILED, result.status)
+        assertEquals(2005, result.vendorCode)
+        assertEquals(diagnostic, result.diagnostic)
+        assertEquals(0, driver.preCalls)
+    }
+
 }

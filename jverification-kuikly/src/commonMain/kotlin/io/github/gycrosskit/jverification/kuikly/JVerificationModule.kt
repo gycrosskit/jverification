@@ -3,6 +3,9 @@ package io.github.gycrosskit.jverification.kuikly
 import com.tencent.kuikly.core.module.CallbackRef
 import com.tencent.kuikly.core.module.Module
 import com.tencent.kuikly.core.nvi.serialization.json.JSONObject
+import io.github.gycrosskit.jverification.VerificationDiagnostic
+import io.github.gycrosskit.jverification.VerificationStage
+import io.github.gycrosskit.jverification.VerificationCodeSource
 import io.github.gycrosskit.jverification.JVerificationDriver
 import io.github.gycrosskit.jverification.VerificationResult
 import io.github.gycrosskit.jverification.VerificationStatus
@@ -40,10 +43,21 @@ class JVerificationModule : Module(), JVerificationDriver {
                 val token = reply?.optString("token")
                 if (status == VerificationStatus.TOKEN && token.isNullOrBlank()) status = VerificationStatus.FAILED
                 callback(VerificationResult(status, reply?.optInt("code") ?: -1,
-                    token.takeIf { status == VerificationStatus.TOKEN }, reply?.optString("carrier")))
+                    token.takeIf { status == VerificationStatus.TOKEN }, reply?.optString("carrier"),
+                    diagnostic(reply?.optJSONObject("diagnostic"))))
             }
         }, false).callbackRef
         if (completed) reference?.let(::removeCallback) else reference?.let(callbacks::add)
+    }
+
+    private fun diagnostic(value: JSONObject?): VerificationDiagnostic? {
+        val stage = VerificationStage.entries.firstOrNull { it.name == value?.optString("stage") } ?: return null
+        val source = VerificationCodeSource.entries.firstOrNull { it.name == value?.optString("codeSource") } ?: return null
+        return VerificationDiagnostic(stage, source,
+            if (source == VerificationCodeSource.SDK) (value?.opt("vendorCode") as? Number)?.toDouble()?.takeIf {
+                it.isFinite() && it >= Int.MIN_VALUE && it <= Int.MAX_VALUE && it % 1.0 == 0.0
+            }?.toInt() else null,
+            value?.optString("carrier"))
     }
 
     private fun send(method: String) { if (!disposed) toNative(false, method, "{}", null, false) }

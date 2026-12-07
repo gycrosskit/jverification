@@ -12,6 +12,12 @@ Kuikly 由宿主统一选择版本；组件构建基线、允许范围及消费�
 
 本地编译和打包调用项目入口，不上传或创建 Tag；正式发布统一使用新版 `component-ci/release`。日常 CI 不串联测试或独立消费者，宿主接入单独验收。
 
+## 一期业务诊断源码候选（未发布）
+
+本次以 `dev@de66bb0` 为基线，新增可选 `VerificationResult.diagnostic`，沿三端 Kuikly 回执交付实际 `INITIALIZE` / `PRE_LOGIN` / `LOGIN_AUTH` 阶段、`SDK` / `GY` 码源和可确认的 SDK 主码。SDK `2005` 保留原业务分类，GY 等待超时仍为 `TIMEOUT`，可在诊断字段中区分。运营商只投影白名单，未证实的运营商子码保持未知；不传 SDK 原文或 token 到诊断信息。
+
+候选尚未更改渠道版本，也未完成 App、真机和发布消费验收。字段、旧版兼容及验证范围见[功能合同](docs/功能与平台差异.md#一期业务诊断源码候选)；App 按[诊断接入](docs/接入指南.md#一期业务诊断接入源码候选)接到现有日志。
+
 ## 当前功能与平台边界
 
 core/client及三端driver/service提供隐私门控、初始化、预取号与Token授权；不提供业务页面 UI，jverification-kuikly源码提供Android/iOS/OHOS发送端与Native receiver，授权页为厂商SDK/宿主配置。
