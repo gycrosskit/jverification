@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T08:49:25Z",
-  "updated_at": "2026-12-07T06:58:42Z",
+  "updated_at": "2026-12-08T02:44:38Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -23,9 +23,9 @@
     },
     "CHANGELOG.md": {
       "role": "index",
-      "sha256": "318536834187fe522e45a98ef64f7081f5b4d7549701bf2d8c6e2668132db75a",
-      "size": 3483,
-      "normalized_sha256": "318536834187fe522e45a98ef64f7081f5b4d7549701bf2d8c6e2668132db75a"
+      "sha256": "887374b121ba5ee312f92e2a4152e080a24f0ee3038cd7b5eb8d79bd5db1a696",
+      "size": 3856,
+      "normalized_sha256": "887374b121ba5ee312f92e2a4152e080a24f0ee3038cd7b5eb8d79bd5db1a696"
     },
     "GycJVerificationNative.podspec": {
       "role": "index",
@@ -41,15 +41,15 @@
     },
     "README.md": {
       "role": "index",
-      "sha256": "e0f0c012baa8e338cc8195a2c3d67a55635d9ad6b80c2e7ff7fb44a837c6535b",
-      "size": 13974,
-      "normalized_sha256": "e0f0c012baa8e338cc8195a2c3d67a55635d9ad6b80c2e7ff7fb44a837c6535b"
+      "sha256": "f26c91d3fda58a2e27d7e6013de952164f83eb4b9c094cec4649b7048889a92e",
+      "size": 14424,
+      "normalized_sha256": "f26c91d3fda58a2e27d7e6013de952164f83eb4b9c094cec4649b7048889a92e"
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "9b5dcdbaa0cc2026faf64e6a936629afef06976273d2f2f0a2e5c92036921a6c",
-      "size": 32524,
-      "normalized_sha256": "9b5dcdbaa0cc2026faf64e6a936629afef06976273d2f2f0a2e5c92036921a6c"
+      "sha256": "58eba6efc2cb92f9c41da4d1bfea65ca291200c5678c64b004000c703129e69a",
+      "size": 32485,
+      "normalized_sha256": "58eba6efc2cb92f9c41da4d1bfea65ca291200c5678c64b004000c703129e69a"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -71,9 +71,9 @@
     },
     "docs/功能与平台差异.md": {
       "role": "index",
-      "sha256": "f37888742d9406f4a1060dc02e876594e2cbbeb2af2caf68da97ce80a5bec323",
-      "size": 15488,
-      "normalized_sha256": "f37888742d9406f4a1060dc02e876594e2cbbeb2af2caf68da97ce80a5bec323"
+      "sha256": "4f26532d8555584590d0d23f837d805da886b5768dbddc86bb05dc845b17df26",
+      "size": 15519,
+      "normalized_sha256": "4f26532d8555584590d0d23f837d805da886b5768dbddc86bb05dc845b17df26"
     },
     "docs/完整源码审查.md": {
       "role": "index",
@@ -83,15 +83,15 @@
     },
     "docs/开发与验证.md": {
       "role": "index",
-      "sha256": "7c4dda5f89f3592363a6520100aaba244deb4b49528a780f02863bdab05c8951",
-      "size": 8943,
-      "normalized_sha256": "7c4dda5f89f3592363a6520100aaba244deb4b49528a780f02863bdab05c8951"
+      "sha256": "f3fbe913832377c37c646be93e175629c4a9978e89cbd7ef7cd473bf9c94e660",
+      "size": 9390,
+      "normalized_sha256": "f3fbe913832377c37c646be93e175629c4a9978e89cbd7ef7cd473bf9c94e660"
     },
     "docs/接入指南.md": {
       "role": "index",
-      "sha256": "cb586acbcd31e3e9a26103115d7562c2fca8ce279df7bf2e1b1f5ba095184dc0",
+      "sha256": "e99347b28960fe6a9d37df8e6717ea1580fc4d5f8c53a5b01503e6008a2f59cb",
       "size": 12694,
-      "normalized_sha256": "cb586acbcd31e3e9a26103115d7562c2fca8ce279df7bf2e1b1f5ba095184dc0"
+      "normalized_sha256": "e99347b28960fe6a9d37df8e6717ea1580fc4d5f8c53a5b01503e6008a2f59cb"
     },
     "gradle.properties": {
       "role": "index",
@@ -298,9 +298,9 @@
     },
     "ohos/build-profile.json5": {
       "role": "index",
-      "sha256": "067a64905813fdccb5c34abef8b0201a5f252675852158f0cb49b895bb97963e",
+      "sha256": "7bbf6234bb11f38ea08e230dadb54dc7196f61ebe7dd0f787e735fbf985e503f",
       "size": 352,
-      "normalized_sha256": "067a64905813fdccb5c34abef8b0201a5f252675852158f0cb49b895bb97963e"
+      "normalized_sha256": "7bbf6234bb11f38ea08e230dadb54dc7196f61ebe7dd0f787e735fbf985e503f"
     },
     "ohos/hvigor/hvigor-config.json5": {
       "role": "index",
@@ -316,9 +316,9 @@
     },
     "ohos/jverification-native/CHANGELOG.md": {
       "role": "index",
-      "sha256": "c2449e7999649fd7decaf0efddc98c182eca02527d3171218d278ed5719cd50d",
-      "size": 1913,
-      "normalized_sha256": "c2449e7999649fd7decaf0efddc98c182eca02527d3171218d278ed5719cd50d"
+      "sha256": "91d84f8c616db5875062bb137fbbd66738a297cb40bf54fb9bec52c19e67d784",
+      "size": 2282,
+      "normalized_sha256": "91d84f8c616db5875062bb137fbbd66738a297cb40bf54fb9bec52c19e67d784"
     },
     "ohos/jverification-native/Index.ets": {
       "role": "index",
@@ -334,9 +334,9 @@
     },
     "ohos/jverification-native/README.md": {
       "role": "index",
-      "sha256": "0638cb2612c31da47a63ae7b508b3ea8a7a218a16e94c94a60e9bd53d35c50c9",
-      "size": 1257,
-      "normalized_sha256": "0638cb2612c31da47a63ae7b508b3ea8a7a218a16e94c94a60e9bd53d35c50c9"
+      "sha256": "3694f958d123e8471065aea253aa1952c6608d1367b0bc2cd0536c500ebf95f4",
+      "size": 1399,
+      "normalized_sha256": "3694f958d123e8471065aea253aa1952c6608d1367b0bc2cd0536c500ebf95f4"
     },
     "ohos/jverification-native/build-profile.json5": {
       "role": "index",
@@ -352,9 +352,9 @@
     },
     "ohos/jverification-native/oh-package.json5": {
       "role": "index",
-      "sha256": "a9dcf4bea6c71e2c13299d9762d0784586e127624fc0fb962eb8b832715be76a",
+      "sha256": "28be5e0bcd656ab583ba281839cbd336fc2ca3aea98756886b7c624604927068",
       "size": 442,
-      "normalized_sha256": "a9dcf4bea6c71e2c13299d9762d0784586e127624fc0fb962eb8b832715be76a"
+      "normalized_sha256": "28be5e0bcd656ab583ba281839cbd336fc2ca3aea98756886b7c624604927068"
     },
     "ohos/jverification-native/src/main/ets/GycJVerificationModule.ets": {
       "role": "index",
@@ -514,9 +514,9 @@
     },
     "verification-ohos/build-profile.json5": {
       "role": "index",
-      "sha256": "228b434a7267f2e9eacbc3c8245c0f099661e302f8c9b7cc6a3eacedad54ca4b",
+      "sha256": "139a80c14a1fbfb48411703be4c8eb63e0630a09e3db671a5cbdc362931af4ea",
       "size": 342,
-      "normalized_sha256": "228b434a7267f2e9eacbc3c8245c0f099661e302f8c9b7cc6a3eacedad54ca4b"
+      "normalized_sha256": "139a80c14a1fbfb48411703be4c8eb63e0630a09e3db671a5cbdc362931af4ea"
     },
     "verification-ohos/consumer/Index.ets": {
       "role": "index",

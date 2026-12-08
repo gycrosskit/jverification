@@ -1,3 +1,9 @@
+## 1.0.7
+
+- 最低兼容版本调整为 HarmonyOS `6.0.0(20)`，生产 HAR 与独立消费者保持一致；target 保留 `6.0.2(22)`。
+- 仅发布新的 HarmonyOS patch；Maven 与 iOS Native 沿用 `1.0.6`，业务实现、公开 API 和厂商 SDK 保持。
+- 本轮处于发布准备；SDK、实际包内容、Registry 安装与 API 20 真机行为分别留证。
+
 ## 1.0.6
 
 - 原生及 Kuikly 认证回执增加可选 diagnostic，保留实际初始化、预取号、授权阶段和 SDK/GY 码源；SDK 主码与本地等待超时分别交付。
