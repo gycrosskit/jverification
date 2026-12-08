@@ -4,10 +4,10 @@
 .gitattributes[FC4T]: F:约束文本LF检出以稳定跨平台AOCI字节指纹 | R:- | A:- | S:-
 .gitignore[FC4T]: F:隔离Gradle、OHOS缓存与机器专属Codex配置 | R:- | A:- | S:Git忽略不能替代AOCI Scope中的机器路径排除
 AGENTS.md[SW8S]: F:约束认证同意、进程owner、迟回调和AOCI维护流程 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:READY不能冒充TOKEN，opened不终结认证，close是终态；凭据和SDK content不进入日志或持久化
-CHANGELOG.md[SI5T]: F:记录认证组件版本和三端诊断发布候选变化 | R:code:README.md | A:- | S:1.0.6为待发布候选，历史发行按各自证据解释，发布与远程消费和设备验收分别留证
+CHANGELOG.md[SI5T]: F:记录认证组件各渠道版本和Harmony兼容调整 | R:code:README.md | A:- | S:HAR1.0.7仅降低compatible至API20；Maven及iOS保留1.0.6，历史证据不改写
 GycJVerificationNative.podspec[FV8T]: F:声明iOS15原生认证和可选Kuikly静态Pod版本 | R:code:iosApp/Sources/GycJVerificationNative/JVerificationClient.swift,code:iosApp/Sources/GycJVerificationKuikly/JVerificationModule.swift | A:GycJVerificationNative | S:版本1.0.6取native同版Tag；厂商含静态库须static_framework；固定SDK3.4.7/JCore5.5.1，Renderer允许范围不保证全部组合兼容
 LICENSE[SG3M]: F:声明Apache2.0许可、分发义务与免责条款 | R:- | A:- | S:-
-README.md[SI8M]: F:概览三端认证、1.0.6渠道候选与可选诊断接线 | R:code:docs/功能与平台差异.md,code:docs/接入指南.md | A:- | S:Maven数字Tag、Pod native前缀及私OHPM har前缀分别验收；版本声明不证明已发布，App和真机仍需独立验收
+README.md[SI8M]: F:概览三端认证、Harmony API20候选与可选诊断接线 | R:code:docs/功能与平台差异.md,code:docs/接入指南.md | A:- | S:HAR1.0.7与Maven及Pod1.0.6分渠道验收；源码配置和SDK编译不证明API20设备认证
 build.gradle.kts[FV6T]: F:配置统一group、1.0.6默认版本和Maven许可证 | R:code:gradle/libs.versions.toml | A:- | S:VERSION可由受控构建覆盖，Native和OHPM仍按各自版本与来源Tag验收
 gradle.properties[FV4T]: F:配置Gradle内存、AndroidX和Native禁用目标处理 | R:- | A:- | S:-
 gradlew[EV4S]: F:在Unix解析Java环境并转发Gradle Wrapper调用 | R:code:gradle/wrapper/gradle-wrapper.properties | A:- | S:-
@@ -19,10 +19,10 @@ release-pack.py[OV7T]: F:只归档指定版本的Maven publication并拒绝Apple
 settings.gradle.kts[FV6T]: F:配置定制Kotlin和公共镜像并注册core与Kuikly两个模块 | R:code:build.gradle.kts | A:- | S:Kuikly独占腾讯仓读取module，Eazytec限定fork版本解析
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/docs/===
-功能与平台差异.md[SI8S]: F:定义认证平台差异、1.0.6可选诊断合同及验证范围 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:实现合入dev不代表渠道已发布；SDK2005保留FAILED，GY等待为TIMEOUT，carrierCode无稳定来源时未知；编译不代App和设备验收
+功能与平台差异.md[SI8S]: F:定义认证平台差异、最低系统和可选诊断合同 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:Harmony目标API22、最低兼容API20；SDK2005保留FAILED，GY等待为TIMEOUT，未知carrierCode不补造；编译不代设备认证
 完整源码审查.md[SI6T]: F:保存历史全源码审查、Token空白修复及原生ABI与消费证据 | R:code:verification/结果.md | A:- | S:源码导航转由AOCI维护；历史候选与固定Tag证据不代验当前版本设备认证
-开发与验证.md[SV7T]: F:说明认证回归、SDK和冻结制品消费验证入口 | R:code:verification/swift-callbacks/verify.sh,code:scripts/build.sh | A:- | S:1.0.6沿用1.0.4的Python3.5分发兼容；Swift受控回归含本地10秒计时器，SDK与设备证据分别留证
-接入指南.md[SI8M]: F:指导宿主消费1.0.6及认证与诊断生命周期接线 | R:code:iosApp/KmpJVerificationBridge.swift | A:- | S:各渠道精确版本发布和消费通过后再接入App；旧iOS六闭包无诊断时未知，仅受控诊断字段入日志，Token和原文留在业务边界
+开发与验证.md[SV7T]: F:说明认证回归、Harmony候选与冻结制品消费入口 | R:code:verification/swift-callbacks/verify.sh,code:scripts/build.sh | A:- | S:HAR1.0.7只调整兼容配置，Maven及Pod保留1.0.6；日常compile不串联测试或独立消费，API20设备另验
+接入指南.md[SI8M]: F:指导宿主按分渠道版本接入认证与诊断生命周期 | R:code:iosApp/KmpJVerificationBridge.swift | A:- | S:Harmony安装候选1.0.7，Maven与Pod保留1.0.6；旧六闭包诊断未知，Token及SDK原文留业务边界，发布和实际消费另验
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/gradle/===
 libs.versions.toml[FV6T]: F:集中固定Kotlin、AGP、Kuikly和协程版本及插件别名 | R:code:build.gradle.kts | A:- | S:Kuikly构建基线为2.29.1-ohos，宿主统一精确Renderer组合另验
@@ -97,7 +97,7 @@ JVerificationModule.kt[II9T]: F:转发Kuikly认证并解析可选受控诊断 | 
 app.json5[FV4T]: F:声明OHOS工程占位包身份、应用版本与资源引用 | R:code:ohos/build-profile.json5 | A:- | S:当前bundleName沿用toast占位，HAR包名应以oh-package声明为准
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/ohos/===
-build-profile.json5[FV6T]: F:登记API22的HarmonyOS默认产品与JVerificationNative模块 | R:code:ohos/jverification-native/build-profile.json5 | A:- | S:target和compatible均为6.0.2(22)，声明不等于设备验收
+build-profile.json5[FV6T]: F:登记JVerificationNative的Harmony默认产品和模块 | R:code:ohos/jverification-native/build-profile.json5 | A:- | S:compatible为6.0.0(20)，target保持6.0.2(22)；配置声明不证明设备验收
 hvigorfile.ts[EV4T]: F:将OHOS根工程交给官方appTasks | R:code:ohos/build-profile.json5 | A:- | S:-
 oh-package.json5[FV3T]: F:声明OHOS根工程模型和描述 | R:code:ohos/jverification-native/oh-package.json5 | A:- | S:-
 
@@ -105,13 +105,13 @@ oh-package.json5[FV3T]: F:声明OHOS根工程模型和描述 | R:code:ohos/jveri
 hvigor-config.json5[FV3T]: F:固定Hvigor模型与执行日志配置入口 | R:code:ohos/hvigorfile.ts | A:- | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/ohos/jverification-native/===
-CHANGELOG.md[SI4T]: F:记录HAR诊断候选和历史认证变更 | R:code:ohos/jverification-native/README.md | A:- | S:本模块1.0.6配har同版来源Tag；候选记录不证明Registry发布和真实消费
+CHANGELOG.md[SI4T]: F:记录HAR认证诊断及最低兼容版本变更 | R:code:ohos/jverification-native/README.md | A:- | S:1.0.7配har同版来源Tag，其他渠道保留1.0.6
 Index.ets[EI7T]: F:导出认证服务、回执、诊断模型及Kuikly模块 | R:code:ohos/jverification-native/src/main/ets/GycJVerificationService.ets | A:GycJVerificationService,GycVerificationReply,GycVerificationDiagnostic,GycJVerificationModule,JVerifyUIConfig,JVerifyUIConfigBuilder | S:AppKey和UIContext由宿主原生工厂提供，不经JSON传输
 LICENSE[SG3M]: F:随HAR分发Apache2.0授权与免责条款 | R:code:LICENSE | A:- | S:-
-README.md[SI6T]: F:说明HAR精确1.0.6安装和诊断候选边界 | R:code:README.md,code:docs/功能与平台差异.md | A:- | S:operatorMsg未约定结构，不当诊断运营商或子码解析；安装示例不证明私Registry已经具备该版本
+README.md[SI6T]: F:说明认证HAR1.0.7的API20安装与诊断边界 | R:code:README.md,code:docs/功能与平台差异.md | A:- | S:operatorMsg未约定结构，不解析为诊断运营商或子码；精确安装示例不证明Registry已有版本
 build-profile.json5[FV4T]: F:为认证HAR声明stageMode默认构建目标 | R:code:ohos/build-profile.json5 | A:- | S:-
 hvigorfile.ts[EV4T]: F:为认证原生模块启用官方harTasks | R:code:ohos/jverification-native/build-profile.json5 | A:- | S:-
-oh-package.json5[FV7T]: F:声明原生认证1.0.6入口及精确依赖 | R:code:ohos/jverification-native/Index.ets | A:- | S:@jg/verify固定1.2.2，Renderer固定2.29.1；版本变更必须保留模块内当前CHANGELOG标题、LICENSE及精确安装命令
+oh-package.json5[FV7T]: F:声明原生认证1.0.7入口及精确依赖 | R:code:ohos/jverification-native/Index.ets | A:- | S:@jg/verify固定1.2.2，Renderer固定2.29.1；版本变化须保留模块内当前CHANGELOG标题、LICENSE及精确安装命令
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/ohos/jverification-native/src/main/ets/===
 GycJVerificationModule.ets[II9T]: F:把带同意状态的Kuikly请求转交原生服务并按generation抑制迟回执 | R:code:ohos/jverification-native/src/main/ets/GycJVerificationService.ets | A:GycJVerificationModule | S:cancel/clearCache/close先推进generation；销毁关闭本页service，AppKey与UIContext只从原生工厂注入
@@ -161,7 +161,7 @@ KuiklyProbe.kt[TI5T]: F:编译验证native receiver模式下公共Kuikly sender�
 app.json5[FV3T]: F:声明OHOS独立消费工程占位应用身份与资源引用 | R:code:verification-ohos/build-profile.json5 | A:- | S:沿用toast占位身份，不作为认证应用登记依据
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/verification-ohos/===
-build-profile.json5[TV5T]: F:登记API22的JVerificationConsumer独立HAR消费目标 | R:code:verification-ohos/consumer/build-profile.json5 | A:- | S:-
+build-profile.json5[TV5T]: F:登记最低API20的JVerificationConsumer独立HAR消费目标 | R:code:verification-ohos/consumer/build-profile.json5 | A:- | S:target保留API22；本地HAR消费不证明Registry发布或设备认证
 hvigorfile.ts[EV4T]: F:给OHOS独立消费根工程绑定appTasks | R:code:verification-ohos/build-profile.json5 | A:- | S:-
 oh-package.json5[FV3T]: F:声明OHOS独立消费根工程模型和描述 | R:code:verification-ohos/consumer/oh-package.json5 | A:- | S:-
 
