@@ -1,12 +1,17 @@
 # GY CrossKit JVerification
 
+## HarmonyOS API 20 候选：HAR 1.0.7
+
+本轮仅调整 HarmonyOS：`compatibleSdkVersion` 为 `6.0.0(20)`，`targetSdkVersion` 保留 `6.0.2(22)`；私有 OHPM 候选为 `@gycrosskit/jverification-native@1.0.7`，来源 Tag `har-1.0.7`。Maven 与 iOS Native 沿用 `1.0.6`，不重发其他渠道。源码配置、SDK 编译、Registry 发布、独立消费及 API 20 设备行为分别验收；当前尚未完成本轮发布与设备验收。
+
+
 新版 Maven 发布由 Jenkins 生成同版本归档、`source-receipt.json` 和 `SHA256SUMS`。JitPack 核对标签来源、归档尺寸和摘要后安装同一份制品。历史发布按原版本 Tag 复验。
 
 Kuikly 由宿主统一选择版本；组件构建基线、允许范围及消费验证边界见[功能与平台差异](docs/功能与平台差异.md#kuikly-版本与宿主选择)。
 
 ## 渠道版本
 
-> 本轮候选为 `1.0.6`：Maven `1.0.6`、iOS Git Pod `native-1.0.6`、Harmony 私 OHPM `@gycrosskit/jverification-native@1.0.6`（来源 Tag `har-1.0.6`）。三端原生与公共层均新增可选认证诊断，需发布对应渠道后接入。保留旧 Tag、制品与 journal，不覆盖历史版本。当前尚未完成本版本发布和远程消费。
+> 当前渠道组合：Maven `1.0.6`、iOS Git Pod `native-1.0.6`、Harmony 私 OHPM 候选 `@gycrosskit/jverification-native@1.0.7`（来源 Tag `har-1.0.7`）。三端原生与公共层均新增可选认证诊断，需发布对应渠道后接入。保留旧 Tag、制品与 journal，不覆盖历史版本。当前尚未完成本版本发布和远程消费。
 
 本轮交付实际初始化、预取号及授权阶段、SDK/GY 码源和可确认的 SDK 主码；业务状态、凭据与生命周期语义保持。厂商 SDK 和 Kuikly 基线不变，App 接线及真机验收另行完成。
 
@@ -39,7 +44,7 @@ core/client及三端driver/service提供隐私门控、初始化、预取号与T
 | `jverification-core` | Android API 24+ / iOS 15+；共用协程 client、Android driver、iOS 闭包 driver |
 | `jverification-kuikly` | OHOS Kotlin Module；Kuikly `2.29.1-2.0.21-ohos` |
 | `GycJVerificationNative` | iOS 15+ / Swift 5.9；独立 CocoaPods Git 源，供 Swift 或 KMP driver 使用 |
-| `@gycrosskit/jverification-native` | HarmonyOS API 22 兼容 HAR；原生服务及 Kuikly Renderer Module |
+| `@gycrosskit/jverification-native` | HarmonyOS API 20 兼容 HAR；原生服务及 Kuikly Renderer Module |
 
 KMP 工具链基线为 OpenHarmony Kotlin `2.2.21-1.0.0` / JDK 21 / Gradle 8.11.1 / AGP 8.10.1。Core 的 OHOS / JVM 变体仅提供公共能力，实际 SDK 驱动由 HAR / Kuikly 或宿主实现提供。
 
@@ -161,7 +166,7 @@ pod 'GycJVerificationNative',
 ```
 
 ```sh
-ohpm install @gycrosskit/jverification-native@1.0.6
+ohpm install @gycrosskit/jverification-native@1.0.7
 ```
 
 上面的 Maven、Git Pod 与私 OHPM `1.0.6` 示例均为待发布候选；各渠道正式发布并完成独立远程消费前，不把源码声明当作可用制品。插件仓库、iOS 闭包接线与 Kuikly 双侧注册见[接入指南](docs/接入指南.md)。
