@@ -3,7 +3,7 @@
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/===
 .gitattributes[FC4T]: F:约束文本LF检出以稳定跨平台AOCI字节指纹 | R:- | A:- | S:-
 .gitignore[FC4T]: F:隔离Gradle、OHOS缓存与机器专属Codex配置 | R:- | A:- | S:Git忽略不能替代AOCI Scope中的机器路径排除
-AGENTS.md[SW8S]: F:约束认证同意、进程owner、迟回调和AOCI维护流程 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:READY不能冒充TOKEN，opened不终结认证，close是终态；凭据和SDK content不进入日志或持久化
+AGENTS.md[SW8T]: F:界定认证组件自动与专项审查，核对同意门控、请求归属和 AOCI 维护 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:opened 只通知一次且不结束认证，READY 不冒充 TOKEN，close 为终态。凭据和 SDK 内容不得进入日志或持久化
 CHANGELOG.md[SI5T]: F:记录认证组件各渠道版本和Harmony兼容调整 | R:code:README.md | A:- | S:HAR1.0.7仅降低compatible至API20；Maven及iOS保留1.0.6，历史证据不改写
 GycJVerificationNative.podspec[FV8T]: F:声明iOS15原生认证和可选Kuikly静态Pod版本 | R:code:iosApp/Sources/GycJVerificationNative/JVerificationClient.swift,code:iosApp/Sources/GycJVerificationKuikly/JVerificationModule.swift | A:GycJVerificationNative | S:版本1.0.6取native同版Tag；厂商含静态库须static_framework；固定SDK3.4.7/JCore5.5.1，Renderer允许范围不保证全部组合兼容
 LICENSE[SG3M]: F:声明Apache2.0许可、分发义务与免责条款 | R:- | A:- | S:-
