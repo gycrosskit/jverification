@@ -4,11 +4,11 @@
 .gitattributes[FC4T]: F:约束文本LF检出以稳定跨平台AOCI字节指纹 | R:- | A:- | S:-
 .gitignore[FC4T]: F:隔离Gradle、OHOS缓存与机器专属Codex配置 | R:- | A:- | S:Git忽略不能替代AOCI Scope中的机器路径排除
 AGENTS.md[SW8T]: F:界定认证组件自动与专项审查，核对同意门控、请求归属和 AOCI 维护 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:opened 只通知一次且不结束认证，READY 不冒充 TOKEN，close 为终态。凭据和 SDK 内容不得进入日志或持久化
-CHANGELOG.md[SI5T]: F:记录认证组件各渠道版本和Harmony兼容调整 | R:code:README.md | A:- | S:HAR1.0.7仅降低compatible至API20；Maven及iOS保留1.0.6，历史证据不改写
-GycJVerificationNative.podspec[FV8T]: F:声明iOS15原生认证和可选Kuikly静态Pod版本 | R:code:iosApp/Sources/GycJVerificationNative/JVerificationClient.swift,code:iosApp/Sources/GycJVerificationKuikly/JVerificationModule.swift | A:GycJVerificationNative | S:版本1.0.6取native同版Tag；厂商含静态库须static_framework；固定SDK3.4.7/JCore5.5.1，Renderer允许范围不保证全部组合兼容
+CHANGELOG.md[SI5T]: F:记录认证组件各渠道版本和共享JCore升级 | R:code:README.md | A:- | S:Maven与Pod的1.0.7候选独立于已有HAR同号Tag，不替换历史发布
+GycJVerificationNative.podspec[FV8T]: F:声明iOS15原生认证和可选Kuikly静态Pod依赖 | R:code:iosApp/Sources/GycJVerificationNative/JVerificationClient.swift,code:iosApp/Sources/GycJVerificationKuikly/JVerificationModule.swift | A:GycJVerificationNative | S:1.0.7取native同版Tag，厂商静态库要求static_framework；锁定认证3.4.7和JCore5.6.0，Renderer允许范围不保证所有组合
 LICENSE[SG3M]: F:声明Apache2.0许可、分发义务与免责条款 | R:- | A:- | S:-
-README.md[SI8M]: F:概览三端认证、Harmony API20候选与可选诊断接线 | R:code:docs/功能与平台差异.md,code:docs/接入指南.md | A:- | S:HAR1.0.7与Maven及Pod1.0.6分渠道验收；源码配置和SDK编译不证明API20设备认证
-build.gradle.kts[FV6T]: F:配置统一group、1.0.6默认版本和Maven许可证 | R:code:gradle/libs.versions.toml | A:- | S:VERSION可由受控构建覆盖，Native和OHPM仍按各自版本与来源Tag验收
+README.md[SI8M]: F:说明三端认证、JCore共享与本地候选安装边界 | R:code:docs/功能与平台差异.md,code:docs/接入指南.md | A:- | S:Maven及Pod1.0.7候选与已有同号HAR分渠道验收；旧Pod约束不能代验当前Push组合
+build.gradle.kts[FV6T]: F:配置统一group、1.0.7默认版本和Maven许可证 | R:code:gradle/libs.versions.toml | A:- | S:受控构建可经VERSION覆盖，Pod与HAR仍按各自来源验收
 gradle.properties[FV4T]: F:配置Gradle内存、AndroidX和Native禁用目标处理 | R:- | A:- | S:-
 gradlew[EV4S]: F:在Unix解析Java环境并转发Gradle Wrapper调用 | R:code:gradle/wrapper/gradle-wrapper.properties | A:- | S:-
 gradlew.bat[EV4T]: F:在Windows解析Java环境并转发Wrapper参数与退出结果 | R:code:gradle/wrapper/gradle-wrapper.properties | A:- | S:-
@@ -19,10 +19,10 @@ release-pack.py[OV7T]: F:只归档指定版本的Maven publication并拒绝Apple
 settings.gradle.kts[FV6T]: F:配置定制Kotlin和公共镜像并注册core与Kuikly两个模块 | R:code:build.gradle.kts | A:- | S:Kuikly独占腾讯仓读取module，Eazytec限定fork版本解析
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/docs/===
-功能与平台差异.md[SI8S]: F:定义认证平台差异、最低系统和可选诊断合同 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:Harmony目标API22、最低兼容API20；SDK2005保留FAILED，GY等待为TIMEOUT，未知carrierCode不补造；编译不代设备认证
+功能与平台差异.md[SI8S]: F:界定认证平台差异、诊断合同与Push共存验收范围 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:SDK2005保留FAILED，GY等待为TIMEOUT，未知carrierCode不补造；JCore5.6.0本地组合编译不证明真机运营商认证
 完整源码审查.md[SI6T]: F:保存历史全源码审查、Token空白修复及原生ABI与消费证据 | R:code:verification/结果.md | A:- | S:源码导航转由AOCI维护；历史候选与固定Tag证据不代验当前版本设备认证
-开发与验证.md[SV7T]: F:说明认证回归、Harmony候选与冻结制品消费入口 | R:code:verification/swift-callbacks/verify.sh,code:scripts/build.sh | A:- | S:HAR1.0.7只调整兼容配置，Maven及Pod保留1.0.6；日常compile不串联测试或独立消费，API20设备另验
-接入指南.md[SI8M]: F:指导宿主按分渠道版本接入认证与诊断生命周期 | R:code:iosApp/KmpJVerificationBridge.swift | A:- | S:Harmony安装候选1.0.7，Maven与Pod保留1.0.6；旧六闭包诊断未知，Token及SDK原文留业务边界，发布和实际消费另验
+开发与验证.md[SV7T]: F:说明JCore组合检查、认证回归与冻结制品消费入口 | R:code:verification/swift-callbacks/verify.sh,code:scripts/build.sh | A:- | S:日常compile不串联独立消费；Android核验运行时图，iOS核验Pod锁与链接，取号和启动顺序另验
+接入指南.md[SI8M]: F:指导宿主安装认证组件并协调Push与认证的应用身份和初始化 | R:code:iosApp/KmpJVerificationBridge.swift | A:- | S:两端共用JCore5.6.0，旧Pod需同步升级；旧六闭包诊断未知，Token与SDK原文不得写入日志
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/gradle/===
 libs.versions.toml[FV6T]: F:集中固定Kotlin、AGP、Kuikly和协程版本及插件别名 | R:code:build.gradle.kts | A:- | S:Kuikly构建基线为2.29.1-ohos，宿主统一精确Renderer组合另验
@@ -42,7 +42,7 @@ GycJVerificationNative.h[II7T]: F:公开Foundation与厂商JVERIFICATIONService�
 JVerificationClient.swift[II9M]: F:管理Swift认证同意、初始化、预取号、授权与受控诊断 | R:code:iosApp/Sources/GycJVerificationKuikly/JVerificationModule.swift | A:JVerificationReply,JVerificationNativeClient,JVerificationDiagnostic,JVerificationStage,JVerificationCodeSource | S:进程owner与generation隔离旧回执；SDK字典缺码保留业务-1但不补诊断主码；本地计时器标GY及实际阶段；仅6000非空白凭据交付，description不含敏感值
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-core/===
-build.gradle.kts[FV7T]: F:构建多端认证core并用JVM替身运行真实Android/iOS driver和Module回归 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:Android公开API暴露SDK3.4.8，JCore内部依赖5.5.6；JVM/OHOS core不自带真实运营商driver
+build.gradle.kts[FV7T]: F:构建跨平台认证core并以JVM替身执行原生driver及Module回归 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:Android公开依赖认证3.4.8，排除厂商JCore开放范围并严格锁定内部5.6.0；JVM和OHOS core无原生运营商driver
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-core/src/androidMain/===
 AndroidManifest.xml[FV3T]: F:为Android库提供空Manifest占位 | R:code:jverification-core/build.gradle.kts | A:- | S:-
@@ -135,7 +135,7 @@ verify.sh[TV6T]: F:编排广范围KMP回归、平台构建、OHOS行为和Pod li
 test_jitpack_install.py[TV8S]: F:验证冻结认证Maven归档的来源、摘要和安全解包拒绝路径 | R:code:jitpack-install.sh | A:JitPackInstallTest | S:覆盖重复字段、篡改收据、特殊成员和目标软链逃逸，失败不安装
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/verification-consumer/===
-build.gradle.kts[TV8T]: F:构建默认1.0.6的Maven消费者及可选receiver探针 | R:code:verification-consumer/settings.gradle.kts | A:- | S:verifyNativeModule默认false兼容旧Tag，开启后iOS链接真实Renderer Products；精确远程消费与本地staging分别验收
+build.gradle.kts[TV8T]: F:编译默认1.0.7的独立认证消费者与可选receiver探针 | R:code:verification-consumer/settings.gradle.kts | A:- | S:verifyNativeModule默认关闭以兼容旧Tag，开启后iOS链接真实Renderer；远程消费与本地staging分开验收
 gradle.properties[FV3T]: F:配置消费工程内存、UTF8、AndroidX和Native目标处理 | R:- | A:- | S:-
 settings.gradle.kts[TV7T]: F:按localArtifacts切换本地staging或JitPack并声明工具链镜像 | R:code:verification-consumer/build.gradle.kts | A:- | S:本地候选与远程模式互斥，不能把staging解析计为公开消费
 

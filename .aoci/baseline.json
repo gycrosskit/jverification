@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T08:49:25Z",
-  "updated_at": "2026-12-14T10:33:48Z",
+  "updated_at": "2026-12-24T03:31:02Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -23,15 +23,15 @@
     },
     "CHANGELOG.md": {
       "role": "index",
-      "sha256": "887374b121ba5ee312f92e2a4152e080a24f0ee3038cd7b5eb8d79bd5db1a696",
-      "size": 3856,
-      "normalized_sha256": "887374b121ba5ee312f92e2a4152e080a24f0ee3038cd7b5eb8d79bd5db1a696"
+      "sha256": "7d47a3f3f31667167b03c2babab90aac9629e8edf696602b5eaa46eb564cdb71",
+      "size": 4148,
+      "normalized_sha256": "7d47a3f3f31667167b03c2babab90aac9629e8edf696602b5eaa46eb564cdb71"
     },
     "GycJVerificationNative.podspec": {
       "role": "index",
-      "sha256": "d35385d330375370d7ea1b7f57361e6965b05b21d2556ea0c824d623d2c92950",
+      "sha256": "1add769bca2bca688b1f9f889bdcffa988af4336a56d484c8c4f8d1c20f671ab",
       "size": 1150,
-      "normalized_sha256": "d35385d330375370d7ea1b7f57361e6965b05b21d2556ea0c824d623d2c92950"
+      "normalized_sha256": "1add769bca2bca688b1f9f889bdcffa988af4336a56d484c8c4f8d1c20f671ab"
     },
     "LICENSE": {
       "role": "index",
@@ -41,15 +41,15 @@
     },
     "README.md": {
       "role": "index",
-      "sha256": "f26c91d3fda58a2e27d7e6013de952164f83eb4b9c094cec4649b7048889a92e",
-      "size": 14424,
-      "normalized_sha256": "f26c91d3fda58a2e27d7e6013de952164f83eb4b9c094cec4649b7048889a92e"
+      "sha256": "a2f0badb83ce5886889c4dde717b35b4d2d23ee805d6966727d9cc991378cf2e",
+      "size": 13748,
+      "normalized_sha256": "a2f0badb83ce5886889c4dde717b35b4d2d23ee805d6966727d9cc991378cf2e"
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "cf6585e21456f6ecef74d6cc26e3365894883dd4c7f6993a982d7a67faeb63b0",
-      "size": 32534,
-      "normalized_sha256": "cf6585e21456f6ecef74d6cc26e3365894883dd4c7f6993a982d7a67faeb63b0"
+      "sha256": "0009b895ababfa38d4b2e031cc2dff3e2583cbd768e58b0fdf5ead301fae72b8",
+      "size": 32504,
+      "normalized_sha256": "0009b895ababfa38d4b2e031cc2dff3e2583cbd768e58b0fdf5ead301fae72b8"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -65,15 +65,15 @@
     },
     "build.gradle.kts": {
       "role": "index",
-      "sha256": "5297b37a98b2f98a7869f98493215cbd4928d00d7b531b56386a4779b3f9e9a9",
+      "sha256": "60b130db98e8dbf5ec6c58034858cfd237a91fc65d34db482207a21b1a12c81e",
       "size": 996,
-      "normalized_sha256": "5297b37a98b2f98a7869f98493215cbd4928d00d7b531b56386a4779b3f9e9a9"
+      "normalized_sha256": "60b130db98e8dbf5ec6c58034858cfd237a91fc65d34db482207a21b1a12c81e"
     },
     "docs/功能与平台差异.md": {
       "role": "index",
-      "sha256": "4f26532d8555584590d0d23f837d805da886b5768dbddc86bb05dc845b17df26",
-      "size": 15519,
-      "normalized_sha256": "4f26532d8555584590d0d23f837d805da886b5768dbddc86bb05dc845b17df26"
+      "sha256": "0063947149057bb05c58c7e3c0417b8dc33d0fd98d21a2ef7c961a882d8c384e",
+      "size": 16383,
+      "normalized_sha256": "0063947149057bb05c58c7e3c0417b8dc33d0fd98d21a2ef7c961a882d8c384e"
     },
     "docs/完整源码审查.md": {
       "role": "index",
@@ -83,15 +83,15 @@
     },
     "docs/开发与验证.md": {
       "role": "index",
-      "sha256": "f3fbe913832377c37c646be93e175629c4a9978e89cbd7ef7cd473bf9c94e660",
-      "size": 9390,
-      "normalized_sha256": "f3fbe913832377c37c646be93e175629c4a9978e89cbd7ef7cd473bf9c94e660"
+      "sha256": "1a56ae503be1fea6e64ea35fee5f1ab660bec2d02ac86ac697fa19a503293d31",
+      "size": 9465,
+      "normalized_sha256": "1a56ae503be1fea6e64ea35fee5f1ab660bec2d02ac86ac697fa19a503293d31"
     },
     "docs/接入指南.md": {
       "role": "index",
-      "sha256": "e99347b28960fe6a9d37df8e6717ea1580fc4d5f8c53a5b01503e6008a2f59cb",
-      "size": 12694,
-      "normalized_sha256": "e99347b28960fe6a9d37df8e6717ea1580fc4d5f8c53a5b01503e6008a2f59cb"
+      "sha256": "70803da04daee95a74e03b781d1d8e2ac89e7cf0c1169256ef6bb9efa6ff31a1",
+      "size": 13043,
+      "normalized_sha256": "70803da04daee95a74e03b781d1d8e2ac89e7cf0c1169256ef6bb9efa6ff31a1"
     },
     "gradle.properties": {
       "role": "index",
@@ -178,9 +178,9 @@
     },
     "jverification-core/build.gradle.kts": {
       "role": "index",
-      "sha256": "2df59c4e39505334695094b75ca43992e3e1348e70d1062ea9a436686f2ba0f6",
-      "size": 2004,
-      "normalized_sha256": "2df59c4e39505334695094b75ca43992e3e1348e70d1062ea9a436686f2ba0f6"
+      "sha256": "504b5d3258c5996a48a07c9b838b10f6eac46b95518562f662d7ae55cbcd9e2e",
+      "size": 2209,
+      "normalized_sha256": "504b5d3258c5996a48a07c9b838b10f6eac46b95518562f662d7ae55cbcd9e2e"
     },
     "jverification-core/src/androidMain/AndroidManifest.xml": {
       "role": "index",
@@ -454,9 +454,9 @@
     },
     "verification-consumer/build.gradle.kts": {
       "role": "index",
-      "sha256": "97457e47b310f17002b7b5530a54030f73e4ee5fc5d3c645225f04e2fccb5c43",
+      "sha256": "f949139cd87df945e8e61c0297ad774371ac22ba78eb0322529abce84d5133c2",
       "size": 2068,
-      "normalized_sha256": "97457e47b310f17002b7b5530a54030f73e4ee5fc5d3c645225f04e2fccb5c43"
+      "normalized_sha256": "f949139cd87df945e8e61c0297ad774371ac22ba78eb0322529abce84d5133c2"
     },
     "verification-consumer/gradle.properties": {
       "role": "index",
