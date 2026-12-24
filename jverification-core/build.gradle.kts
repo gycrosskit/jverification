@@ -17,8 +17,11 @@ kotlin {
     sourceSets {
         commonMain.dependencies { api(libs.coroutines.core) }
         androidMain.dependencies {
-            api("cn.jiguang.sdk:jverification:3.4.8")
-            implementation("cn.jiguang.sdk:jcore:5.5.6")
+            // 厂商 POM 使用开放范围。与 Push 共用同一份已验证的 JCore。
+            api("cn.jiguang.sdk:jverification:3.4.8") {
+                exclude(group = "cn.jiguang.sdk", module = "jcore")
+            }
+            implementation("cn.jiguang.sdk:jcore") { version { strictly("5.6.0") } }
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2-1.0.0")
         }
         // 用测试 transport 执行生产 Kuikly 模块，覆盖关闭和迟到回调。

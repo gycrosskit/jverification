@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name = 'GycJVerificationNative'
-  s.version = '1.0.6'
+  s.version = '1.0.7'
   s.summary = '极光一键认证 SDK 的同意、预取号、授权与释放边界'
   s.homepage = 'https://github.com/gycrosskit/jverification'
   s.license = { :type => 'Apache-2.0', :file => 'LICENSE' }
@@ -15,7 +15,7 @@ Pod::Spec.new do |s|
     native.source_files = 'iosApp/Sources/GycJVerificationNative/*.{swift,h}'
     native.public_header_files = 'iosApp/Sources/GycJVerificationNative/*.h'
     native.dependency 'JVerification', '3.4.7'
-    native.dependency 'JCore', '5.5.1'
+    native.dependency 'JCore', '5.6.0'
   end
   s.subspec 'Kuikly' do |kuikly|
     kuikly.dependency 'GycJVerificationNative/Native'

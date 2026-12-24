@@ -1,5 +1,10 @@
 # 更新记录
 
+## Maven 与 iOS Native 1.0.7（未发布）
+
+- Android 和 iOS 将 JCore 锁定到 `5.6.0`，与 Push 共存。Android 排除厂商 POM 的开放 JCore 版本范围。
+- 认证 SDK、公开 API 和鸿蒙 HAR 均保持原版。保留既有 `1.0.6`、`native-1.0.6` 和 `har-1.0.7` 标签。
+
 ## HAR 1.0.7
 
 - 最低兼容版本调整为 HarmonyOS `6.0.0(20)`，生产 HAR 与独立消费者保持一致；target 保留 `6.0.2(22)`。
