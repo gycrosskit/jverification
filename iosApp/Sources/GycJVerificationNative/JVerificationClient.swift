@@ -46,7 +46,8 @@ public final class JVerificationNativeClient {
     public typealias Completion = (JVerificationReply) -> Void
     private static weak var owner: JVerificationNativeClient?
     private static var initializedKey: String?
-    private static var initializing = false
+    // 调用方取消会清理自己的计时器，进程级 setup 仍需独立过期，并隔离重试前的迟到回调。
+    private static var setupDeadline: DispatchTime?
     private static var initialized = false
     private static var waiters: [UUID: (Int?) -> Void] = [:]
     private let appKey: String
@@ -95,10 +96,13 @@ public final class JVerificationNativeClient {
             guard let self = self else { return }
             self.finish(self.reply(code ?? -1, stage: .initialize, source: .sdk, vendorCode: code), attempt: attempt)
         }
-        if Self.initializing { return }
-        Self.initializing = true
-        Self.initializedKey = appKey
+        if let deadline = Self.setupDeadline, DispatchTime.now() < deadline { return }
         configureBeforeInit()
+        // 宿主闭包可同步撤销同意或换用新实例，确认仍有效后再占用进程级 setup。
+        guard isActive(attempt) else { return }
+        let setupDeadline = DispatchTime.now() + 10
+        Self.setupDeadline = setupDeadline
+        Self.initializedKey = appKey
         let config = JVAuthConfig()
         config.appKey = appKey
         config.isProduction = production
@@ -106,7 +110,8 @@ public final class JVerificationNativeClient {
         config.authBlock = { result in
             let code = (result["code"] as? NSNumber)?.intValue
             DispatchQueue.main.async {
-                Self.initializing = false
+                guard Self.setupDeadline == setupDeadline else { return }
+                Self.setupDeadline = nil
                 Self.initialized = code == 0 || code == 8000
                 let callbacks = Array(Self.waiters.values)
                 Self.waiters.removeAll()
@@ -149,7 +154,10 @@ public final class JVerificationNativeClient {
               let controller = presenter(), controller.viewIfLoaded?.window != nil else {
             finish(reply(-13), attempt: attempt); return
         }
-        JVERIFICATIONService.customUI(with: uiConfig())
+        guard isActive(attempt) else { return }
+        let config = uiConfig()
+        guard isActive(attempt) else { return }
+        JVERIFICATIONService.customUI(with: config)
         loginActive = true
         var didOpen = false
         JVERIFICATIONService.getAuthorizationWith(controller, hide: true, animated: true,
@@ -166,8 +174,7 @@ public final class JVerificationNativeClient {
                 }
             }, actionBlock: { [weak self] type, _ in
                 DispatchQueue.main.async {
-                    guard let self = self, !self.closed, self.consent, self.generation == attempt,
-                          self.pending != nil, self.loginActive else { return }
+                    guard let self = self, self.isActive(attempt), self.loginActive else { return }
                     if type == 1 { self.loginActive = false }
                     if type == 2 && !didOpen { didOpen = true; opened() }
                 }
@@ -217,7 +224,8 @@ public final class JVerificationNativeClient {
         generation += 1
         let attempt = generation
         let work = DispatchWorkItem { [weak self] in
-            guard let self = self, self.generation == attempt else { return }
+            guard let self = self, self.isActive(attempt) else { return }
+            if stage == .initialize { Self.setupDeadline = nil }
             let callback = self.pending; self.pending = nil
             self.cancel()
             callback?(self.reply(-14))
@@ -227,8 +235,12 @@ public final class JVerificationNativeClient {
         return attempt
     }
 
+    private func isActive(_ attempt: Int) -> Bool {
+        Self.owner === self && !closed && consent && generation == attempt && pending != nil
+    }
+
     private func finish(_ result: JVerificationReply, attempt: Int) {
-        guard !closed && consent && generation == attempt else { return }
+        guard isActive(attempt) else { return }
         timer?.cancel(); timer = nil
         let callback = pending; pending = nil
         callback?(result)

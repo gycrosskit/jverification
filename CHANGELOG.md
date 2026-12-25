@@ -1,9 +1,11 @@
 # 更新记录
 
-## Maven 与 iOS Native 1.0.7（未发布）
+## Maven 与 iOS Native 1.0.7、HAR 1.0.8
 
 - Android 和 iOS 将 JCore 锁定到 `5.6.0`，与 Push 共存。Android 排除厂商 POM 的开放 JCore 版本范围。
-- 认证 SDK、公开 API 和鸿蒙 HAR 均保持原版。保留既有 `1.0.6`、`native-1.0.6` 和 `har-1.0.7` 标签。
+- Android 和 iOS 在宿主配置回调后复查授权与生命周期，初始化超时后允许重试并忽略上一轮回调。
+- 鸿蒙撤销同意后丢弃迟到结果，页面销毁异常时仍释放认证占用。
+- 认证 SDK 和公开 API 保持不变。保留既有 `1.0.6`、`native-1.0.6` 和 `har-1.0.7` 标签。
 
 ## HAR 1.0.7
 
