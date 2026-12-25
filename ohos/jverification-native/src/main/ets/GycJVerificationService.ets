@@ -58,8 +58,10 @@ export class GycJVerificationService {
     return this.perform('INITIALIZE', 10_000, async (attempt: number): Promise<GycVerificationReply> => {
       if (SDK.isInitSuccess()) return this.reply('READY', 8000);
       if (!GycJVerificationService.initializing) {
-        GycJVerificationService.initializedKey = this.appKey;
+        // 宿主配置回调可同步撤销同意或关闭页面，确认仍有效后才能占用 SDK。
         this.configureBeforeInit();
+        if (!this.current(attempt)) return this.reply('CANCELED');
+        GycJVerificationService.initializedKey = this.appKey;
         GycJVerificationService.initializing = new Promise<number>((resolve, reject) => {
           try { SDK.init(this.context, this.appKey, (code: number) => resolve(code)); }
           catch (error) { reject(error); }
@@ -105,8 +107,12 @@ export class GycJVerificationService {
     return this.perform('LOGIN_AUTH', 120_000, async (attempt: number): Promise<GycVerificationReply> => {
       if (!this.consent || !await SDK.checkVerifyEnable()) return this.reply('UNSUPPORTED');
       if (!this.current(attempt)) return this.reply('CANCELED');
-      SDK.setCustomUIWithConfig(this.uiConfig());
-      const settings = new JVerificationLoginSettings(this.uiContext());
+      const config = this.uiConfig();
+      if (!this.current(attempt)) return this.reply('CANCELED');
+      const context = this.uiContext();
+      if (!this.current(attempt)) return this.reply('CANCELED');
+      SDK.setCustomUIWithConfig(config);
+      const settings = new JVerificationLoginSettings(context);
       settings.navPathStack = this.stack;
       settings.isRouter = false;
       settings.autoFinish = true;
@@ -136,14 +142,22 @@ export class GycJVerificationService {
     this.generation++;
     if (this.timer !== -1) clearTimeout(this.timer);
     this.timer = -1;
-    if (GycJVerificationService.owner === this && this.loginActive) SDK.dismissLoginAuthActivity(this.uiContext());
+    const dismiss = GycJVerificationService.owner === this && this.loginActive;
     this.loginActive = false;
     const resolve = this.pending; this.pending = null;
     resolve?.(this.reply('CANCELED'));
+    if (dismiss) {
+      try { SDK.dismissLoginAuthActivity(this.uiContext()); }
+      catch (_) { /* 页面销毁后 UIContext 可能已失效，仍需继续清理缓存。 */ }
+    }
   }
 
   /** 仅清除当前进程 owner 的预取号缓存。 */
-  clearPreLoginCache(): void { if (GycJVerificationService.owner === this) SDK.clearPreLoginCache(); }
+  clearPreLoginCache(): void {
+    if (GycJVerificationService.owner !== this) return;
+    try { SDK.clearPreLoginCache(); }
+    catch (_) { /* 厂商缓存清理失败不能阻止释放进程所有权。 */ }
+  }
   /** 撤销同意，取消等待并清空预取号缓存。 */
   revokeConsent(): void { this.consent = false; this.cancel(); this.clearPreLoginCache(); }
   /** 永久关闭并释放进程所有权；不可重开。 */

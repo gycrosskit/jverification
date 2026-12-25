@@ -10,7 +10,7 @@ Kuikly 由宿主统一选择版本；组件构建基线、允许范围及消费�
 
 ## 渠道版本
 
-> Maven `1.0.7` 和 iOS Git Pod `native-1.0.7` 为本地候选，尚未发布。鸿蒙维持已有 `har-1.0.7`，本轮不重发。旧 Maven 和 Pod 的 `1.0.6` 标签保持不变，不能用旧 Pod 的 JCore 约束验证当前组合。
+> Maven `1.0.7` 和 iOS Git Pod `native-1.0.7` 为本地候选，尚未发布。鸿蒙 HAR 候选为 `har-1.0.8`。旧 Maven 和 Pod 的 `1.0.6` 标签保持不变，不能用旧 Pod 的 JCore 约束验证当前组合。
 
 本地编译和打包调用项目入口，不上传或创建 Tag；正式发布统一使用新版 `component-ci/release`。日常 CI 不串联测试或独立消费者，宿主接入单独验收。
 
@@ -163,7 +163,7 @@ pod 'GycJVerificationNative',
 ```
 
 ```sh
-ohpm install @gycrosskit/jverification-native@1.0.7
+ohpm install @gycrosskit/jverification-native@1.0.8
 ```
 
 Maven 和 Git Pod 示例待正式发布及独立远程消费通过后再接入。鸿蒙使用已授权私有仓库。插件仓库、iOS 闭包接线与 Kuikly 双侧注册见[接入指南](docs/接入指南.md)。

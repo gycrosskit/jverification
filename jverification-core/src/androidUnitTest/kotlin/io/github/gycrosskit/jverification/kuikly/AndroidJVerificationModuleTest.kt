@@ -94,6 +94,28 @@ class AndroidJVerificationModuleTest {
             assertEquals(1, driver.closed)
         }
     }
+    @Test fun factoryCancellationCannotStartOldRequestOrBlockRetry() {
+        for (method in listOf("clearCache", "cancel", "initialize")) {
+            val stale = Driver()
+            val next = Driver()
+            lateinit var module: AndroidJVerificationModule
+            var first = true
+            module = AndroidJVerificationModule {
+                if (first) {
+                    first = false
+                    module.call(method, """{"consentGranted":false}""", null)
+                    stale
+                } else next
+            }
+            module.call("initialize", """{"consentGranted":true}""") { fail("stale request") }
+            assertEquals(0, stale.initialized, method)
+            assertEquals(1, stale.closed, method)
+            module.call("initialize", """{"consentGranted":true}""", null)
+            assertEquals(1, next.initialized, method)
+            module.onDestroy()
+        }
+    }
+
     @Test fun cancelDestroyAndQueuedFactoryCannotReviveOldRenderer() {
         val oldDriver = Driver(); val old = AndroidJVerificationModule { oldDriver }; val nextDriver = Driver()
         val next = AndroidJVerificationModule { nextDriver }; var oldReplies = 0; var nextReplies = 0

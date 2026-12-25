@@ -49,16 +49,24 @@ class AndroidJVerificationDriver(
         initWaiters += deliver
         if (initializing) return
         initializing = true
-        initializedKey = appKey
+        val initId = ++initSequence
         try {
             configureBeforeInit()
+            // 宿主配置回调可能同步撤销授权或释放当前页面。
+            if (attempt != generation || closed || owner !== this) {
+                finishInit(initId, -1, VerificationCodeSource.GY)
+                return
+            }
+            initializedKey = appKey
             val config = JVerificationConfig().apply { setjAppKey(appKey) }
-            SDK.init(activity.applicationContext, 10_000, config, object : RequestCallback<String> {
+            // 厂商未回调时释放共享初始化状态，旧结果不能完成下一次尝试。
+            main.postDelayed({ finishInit(initId, -1, VerificationCodeSource.GY) }, INIT_TIMEOUT)
+            SDK.init(activity.applicationContext, INIT_TIMEOUT.toInt(), config, object : RequestCallback<String> {
                 override fun onResult(code: Int, result: String?) {
-                    main.post { finishInit(code, VerificationCodeSource.SDK) }
+                    main.post { finishInit(initId, code, VerificationCodeSource.SDK) }
                 }
             })
-        } catch (_: Exception) { finishInit(-1, VerificationCodeSource.GY) }
+        } catch (_: Exception) { finishInit(initId, -1, VerificationCodeSource.GY) }
     }
 
     override fun preLogin(callback: (VerificationResult) -> Unit) {
@@ -77,7 +85,13 @@ class AndroidJVerificationDriver(
             callback(VerificationResult(VerificationStatus.UNSUPPORTED)); return
         }
         val attempt = generation
-        SDK.setCustomUIWithConfig(uiConfig())
+        val config = uiConfig()
+        if (attempt != generation || closed || owner !== this) return
+        if (activity.isFinishing || activity.isDestroyed) {
+            callback(VerificationResult(VerificationStatus.UNSUPPORTED))
+            return
+        }
+        SDK.setCustomUIWithConfig(config)
         loginActive = true
         var didOpen = false
         var finished = false
@@ -141,9 +155,12 @@ class AndroidJVerificationDriver(
     private companion object {
         var owner: AndroidJVerificationDriver? = null
         var initializedKey: String? = null
+        const val INIT_TIMEOUT = 10_000L
+        var initSequence = 0L
         var initializing = false
         val initWaiters = mutableListOf<(VerificationResult) -> Unit>()
-        fun finishInit(code: Int, source: VerificationCodeSource) {
+        fun finishInit(initId: Long, code: Int, source: VerificationCodeSource) {
+            if (!initializing || initId != initSequence) return
             initializing = false
             val result = VerificationResult(if (code == 0 || code == 8000) VerificationStatus.READY else VerificationStatus.FAILED, code,
                 diagnostic = VerificationDiagnostic(VerificationStage.INITIALIZE, source, code.takeIf { source == VerificationCodeSource.SDK }))

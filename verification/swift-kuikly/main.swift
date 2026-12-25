@@ -47,6 +47,20 @@ let orphan = JVerificationNativeClient(), racing = JVerificationModule()
 JVerificationModule.clientFactory = { racing.invalidate(); return orphan }
 _ = racing.hrv_call(withMethod: "authenticate", params: "{\"consentGranted\":true}", callback: { _ in preconditionFailure("factory race callback") })
 precondition(orphan.starts == 0 && orphan.closes == 1)
+for method in ["clearCache", "cancel", "initialize"] {
+    let page = JVerificationModule(), stale = JVerificationNativeClient(), next = JVerificationNativeClient()
+    JVerificationModule.clientFactory = {
+        JVerificationModule.clientFactory = { next }
+        _ = page.hrv_call(withMethod: method, params: #"{"consentGranted":false}"#, callback: nil)
+        return stale
+    }
+    _ = page.hrv_call(withMethod: "initialize", params: #"{"consentGranted":true}"#,
+                      callback: { _ in preconditionFailure("stale request") })
+    precondition(stale.starts == 0 && stale.closes == 1, "Factory cancellation ignored: \(method)")
+    _ = page.hrv_call(withMethod: "initialize", params: #"{"consentGranted":true}"#, callback: nil)
+    precondition(next.starts == 1)
+    page.invalidate()
+}
 let dyingNative = JVerificationNativeClient()
 JVerificationModule.clientFactory = { dyingNative }
 var dying: JVerificationModule? = JVerificationModule()
