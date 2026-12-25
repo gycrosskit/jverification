@@ -6,13 +6,13 @@ const ts = require(process.env.TYPESCRIPT_PATH || '/Applications/DevEco-Studio.a
 const source = fs.readFileSync(path.join(__dirname, '../ohos/jverification-native/src/main/ets/GycJVerificationService.ets'), 'utf8');
 const exportsObject = {}, timers = new Map(), checks = [], logins = [];
 let preCode = 7000, holdPre = false, preCallback;
-let initCallback, initialized = false, initCalls = 0, preCalls = 0, dismissed = 0, cleared = 0, timerID = 0;
+let configured = 0, initCallback, initialized = false, initCalls = 0, preCalls = 0, dismissed = 0, cleared = 0, timerID = 0;
 const sdk = {
   init(_, key, callback) { initCalls++; initCallback = callback; },
   isInitSuccess() { return initialized; },
   checkVerifyEnable() { return new Promise(resolve => checks.push(resolve)); },
   prelogin(callback) { preCalls++; preCallback = callback; if (!holdPre) callback(preCode); },
-  setCustomUIWithConfig() {},
+  setCustomUIWithConfig() { configured++; },
   loginAuth(settings, callback) { logins.push({ callback, event: settings.authPageEventListener }); },
   dismissLoginAuthActivity() { dismissed++; },
   clearPreLoginCache() { cleared++; },
@@ -27,6 +27,10 @@ const settle = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(
 const Service = exportsObject.GycJVerificationService;
 const make = () => new Service({}, 'host-key', () => ({}), {}, () => ({}));
 (async () => {
+  const revokedInit = new Service({}, 'unused-key', () => ({}), {}, () => ({}), () => revokedInit.revokeConsent());
+  assert.equal((await revokedInit.initialize(true)).status, 'CANCELED');
+  assert.equal(initCalls, 0);
+  revokedInit.close();
   const failedInit = make();
   const initFailure = failedInit.prepare(true); initCallback(2005);
   const initDiagnostic = await initFailure;
@@ -47,6 +51,21 @@ const make = () => new Service({}, 'host-key', () => ({}), {}, () => ({}));
   initialized = true; initCallback(8000); await settle();
   assert.equal(preCalls, 0);
   first.close();
+  for (const source of ['uiConfig', 'uiContext']) {
+    const page = new Service({}, 'host-key', () => {
+      if (source === 'uiContext') page.close();
+      return {};
+    }, {}, () => {
+      if (source === 'uiConfig') page.revokeConsent();
+      return {};
+    });
+    const result = page.authenticate(true);
+    await settle(); checks.shift()(true); await settle();
+    assert.equal((await result).status, 'CANCELED');
+    assert.equal(logins.length, 0, source);
+    assert.equal(configured, 0, source);
+    page.close();
+  }
   const service = make();
   const preload = service.prepare(true); await settle();
   service.revokeConsent(); checks.shift()(true); await settle();
@@ -141,6 +160,24 @@ const make = () => new Service({}, 'host-key', () => ({}), {}, () => ({}));
   assert.equal((await service.prepare(true)).status, 'CLOSED');
   assert.equal(timers.size, 0);
   assert.ok(cleared > 0);
+  // 页面销毁时 UIContext 或 SDK 清理可能失败，不能挂住原请求或阻塞下一页。
+  const broken = make();
+  let interrupted;
+  broken.authenticate(true).then(reply => { interrupted = reply.status; });
+  await settle(); checks.shift()(true); await settle();
+  const late = logins.shift();
+  const { dismissLoginAuthActivity, clearPreLoginCache } = sdk;
+  sdk.dismissLoginAuthActivity = () => { throw Error('page gone'); };
+  sdk.clearPreLoginCache = () => { throw Error('cache unavailable'); };
+  broken.close();
+  Object.assign(sdk, { dismissLoginAuthActivity, clearPreLoginCache });
+  late.callback(6000, 'test', '');
+  await settle();
+  assert.equal(interrupted, 'CANCELED');
+  assert.equal(timers.size, 0);
+  const replacement = make();
+  assert.equal((await replacement.initialize(true)).status, 'READY');
+  replacement.close();
   const moduleSource = fs.readFileSync(path.join(__dirname, '../ohos/jverification-native/src/main/ets/GycJVerificationModule.ets'), 'utf8');
   const moduleExports = {};
   vm.runInNewContext(ts.transpileModule(moduleSource, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, {
@@ -172,6 +209,25 @@ const make = () => new Service({}, 'host-key', () => ({}), {}, () => ({}));
   destroyed.callback(6000, 'secret-token', 'carrier'); await settle();
   assert.deepEqual(messages, ['opened', 'TOKEN']);
   assert.equal(timers.size, 0);
+  // 原生已完成、桥尚未交付时撤销同意，不能把旧 Token 送回页面。
+  for (const method of ['initialize', 'authenticate']) {
+    const native = make();
+    const page = new moduleExports.GycJVerificationModule(native);
+    const received = [];
+    const authenticate = native.authenticate.bind(native);
+    native.authenticate = (...args) => authenticate(...args).then(reply => {
+      if (reply.status === 'TOKEN') {
+        page.call(method, '{"consentGranted":false}', value => received.push(value.status));
+      }
+      return reply;
+    });
+    page.call('authenticate', '{"consentGranted":true}', value => received.push(value.status));
+    await settle(); checks.shift()(true); await settle();
+    logins.shift().callback(6000, 'test', '');
+    await settle();
+    assert.deepEqual(received, ['CONSENT_REQUIRED']);
+    page.onDestroy();
+  }
   // 参数解析失败不应触发 SDK；明确 false/非 Boolean 的同意均不能开始认证。
   const malformed = new moduleExports.GycJVerificationModule(make());
   const malformedReplies = [];

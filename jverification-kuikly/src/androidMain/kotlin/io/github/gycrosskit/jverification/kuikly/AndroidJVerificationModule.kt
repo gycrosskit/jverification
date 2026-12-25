@@ -46,17 +46,21 @@ class AndroidJVerificationModule(private val driverFactory: () -> JVerificationD
                 callback?.invoke(reply(VerificationResult(VerificationStatus.CONSENT_REQUIRED))); return@onMain
             }
             if (pending) { callback?.invoke(reply(VerificationResult(VerificationStatus.BUSY))); return@onMain }
-            consent = true
+            // 工厂可能同步撤销授权、取消或销毁页面，启动前先占用本次请求。
+            pending = true
+            val attempt = ++generation
             val native = driver ?: runCatching(driverFactory).getOrNull()
-            // 宿主 factory 可同步销毁 Renderer；尚未交给本页的 driver 仍必须关闭。
-            if (destroyed || closed) {
+            if (destroyed || closed || attempt != generation) {
                 if (native !== driver) closeDriver(native)
                 return@onMain
             }
-            if (native == null) { callback?.invoke(reply(VerificationResult(VerificationStatus.UNSUPPORTED))); return@onMain }
+            if (native == null) {
+                pending = false
+                callback?.invoke(reply(VerificationResult(VerificationStatus.UNSUPPORTED)))
+                return@onMain
+            }
             driver = native
-            pending = true
-            val attempt = ++generation
+            consent = true
             var didOpen = false
             val complete: (VerificationResult) -> Unit = { result -> onMain {
                 if (!destroyed && !closed && pending && attempt == generation) {

@@ -13,11 +13,16 @@ public final class JVerificationModule: KRBaseModule {
     private var currentClient: JVerificationNativeClient? {
         lifecycleLock.lock(); defer { lifecycleLock.unlock() }; return client
     }
-    private func resolveClient() -> JVerificationNativeClient? {
+    private func resolveClient(_ attempt: Int) -> JVerificationNativeClient? {
         if let currentClient { return currentClient }
         let created = Self.clientFactory?()
         lifecycleLock.lock()
-        if invalidated { lifecycleLock.unlock(); created?.close(); return nil }
+        if invalidated || attempt != generation {
+            let adopted = created === client
+            lifecycleLock.unlock()
+            if !adopted { created?.close() }
+            return nil
+        }
         client = created
         lifecycleLock.unlock()
         return created
@@ -69,10 +74,17 @@ public final class JVerificationModule: KRBaseModule {
             deliver(["status": "CONSENT_REQUIRED", "code": -10], callback: callback); return
         }
         guard !pending else { deliver(["status": "BUSY", "code": -11], callback: callback); return }
-        guard let client = resolveClient() else { if !destroyed { deliver(["status": "UNSUPPORTED", "code": -13], callback: callback) }; return }
-        guard !destroyed else { return }
-        consent = true; pending = true; generation += 1
+        // 工厂可能同步撤销授权、取消或销毁页面，启动前先占用本次请求。
+        pending = true; generation += 1
         let attempt = generation
+        let native = resolveClient(attempt)
+        guard !destroyed, generation == attempt else { return }
+        guard let client = native else {
+            pending = false
+            deliver(["status": "UNSUPPORTED", "code": -13], callback: callback)
+            return
+        }
+        consent = true
         var didOpen = false
         let completion: JVerificationNativeClient.Completion = { [weak self] result in
             guard let self, !self.destroyed, self.pending, self.generation == attempt else { return }

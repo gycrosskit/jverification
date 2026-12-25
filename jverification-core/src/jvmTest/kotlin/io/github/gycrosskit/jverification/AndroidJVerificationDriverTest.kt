@@ -18,6 +18,65 @@ class AndroidJVerificationDriverTest {
         AndroidJVerificationDriver(activity, key, ::JVerifyUIConfig)
 
     @Test
+    fun revocationInsideConfigurationStopsSdkCallsAndAllowsNextOwner() {
+        SDK.reset()
+        lateinit var first: AndroidJVerificationDriver
+        first = AndroidJVerificationDriver(Activity(), "fixture-key", ::JVerifyUIConfig) { first.cancel() }
+        val second = driver()
+        try {
+            first.initialize { error("canceled") }
+            assertEquals(0, SDK.initCalls)
+            first.close()
+            second.initialize { }
+            assertEquals(1, SDK.initCalls)
+        } finally {
+            first.close()
+            second.close()
+            SDK.initCallback?.onResult(8000, "ready")
+            Looper.drain()
+        }
+    }
+
+    @Test
+    fun closeInsideUiFactoryDoesNotLaunchAuthorizationPage() {
+        SDK.reset()
+        lateinit var current: AndroidJVerificationDriver
+        current = AndroidJVerificationDriver(Activity(), "fixture-key", {
+            current.close()
+            JVerifyUIConfig()
+        })
+        try {
+            current.authenticate({}) { error("closed") }
+            assertEquals(0, SDK.loginCalls)
+        } finally { current.close() }
+    }
+
+    @Test
+    fun missingInitCallbackAllowsRetryAndLateResultCannotCompleteRetry() {
+        SDK.reset()
+        val current = driver()
+        val results = mutableListOf<VerificationStatus>()
+        try {
+            current.initialize { results.add(it.status) }
+            val late = requireNotNull(SDK.initCallback)
+            Looper.delayed.last().invoke()
+            assertEquals(listOf(VerificationStatus.FAILED), results)
+            current.initialize { results.add(it.status) }
+            assertEquals(2, SDK.initCalls)
+            late.onResult(8000, "old")
+            Looper.drain()
+            assertEquals(1, results.size)
+            SDK.initCallback!!.onResult(8000, "ready")
+            Looper.drain()
+            assertEquals(VerificationStatus.READY, results.last())
+        } finally {
+            current.close()
+            Looper.delayed.forEach { it() }
+            Looper.delayed.clear()
+        }
+    }
+
+    @Test
     fun initializationOwnerTransferRejectsForeignOwnerAndDeliversOnlyCurrentWaiter() {
         SDK.reset()
         val first = driver(); val foreign = driver(); val replacement = driver()

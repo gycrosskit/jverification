@@ -1,9 +1,8 @@
 # GY CrossKit JVerification
 
-## HarmonyOS API 20 候选：HAR 1.0.7
+## JCore 5.6.0 源码候选
 
-本轮仅调整 HarmonyOS：`compatibleSdkVersion` 为 `6.0.0(20)`，`targetSdkVersion` 保留 `6.0.2(22)`；私有 OHPM 候选为 `@gycrosskit/jverification-native@1.0.7`，来源 Tag `har-1.0.7`。Maven 与 iOS Native 沿用 `1.0.6`，不重发其他渠道。源码配置、SDK 编译、Registry 发布、独立消费及 API 20 设备行为分别验收；当前尚未完成本轮发布与设备验收。
-
+Android 和 iOS 与 GY CrossKit Push 共用 JCore `5.6.0`。Android 排除认证 SDK 声明的开放版本范围并严格锁定 JCore，iOS 通过 Podspec 精确指定。两端沿用原认证 API。鸿蒙不单独引入 JCore，继续使用 `@jg/verify@1.2.2`。
 
 新版 Maven 发布由 Jenkins 生成同版本归档、`source-receipt.json` 和 `SHA256SUMS`。JitPack 核对标签来源、归档尺寸和摘要后安装同一份制品。历史发布按原版本 Tag 复验。
 
@@ -11,17 +10,15 @@ Kuikly 由宿主统一选择版本；组件构建基线、允许范围及消费�
 
 ## 渠道版本
 
-> 当前渠道组合：Maven `1.0.6`、iOS Git Pod `native-1.0.6`、Harmony 私 OHPM 候选 `@gycrosskit/jverification-native@1.0.7`（来源 Tag `har-1.0.7`）。三端原生与公共层均新增可选认证诊断，需发布对应渠道后接入。保留旧 Tag、制品与 journal，不覆盖历史版本。当前尚未完成本版本发布和远程消费。
-
-本轮交付实际初始化、预取号及授权阶段、SDK/GY 码源和可确认的 SDK 主码；业务状态、凭据与生命周期语义保持。厂商 SDK 和 Kuikly 基线不变，App 接线及真机验收另行完成。
+> Maven `1.0.7` 和 iOS Git Pod `native-1.0.7` 为本地候选，尚未发布。鸿蒙 HAR 候选为 `har-1.0.8`。旧 Maven 和 Pod 的 `1.0.6` 标签保持不变，不能用旧 Pod 的 JCore 约束验证当前组合。
 
 本地编译和打包调用项目入口，不上传或创建 Tag；正式发布统一使用新版 `component-ci/release`。日常 CI 不串联测试或独立消费者，宿主接入单独验收。
 
-## 一期业务诊断源码候选（未发布）
+## 一期业务诊断
 
-本次诊断实现以 `dev@de66bb0` 为基线，已合入 `dev@68c8b59`；`1.0.6` 为发布候选，新增可选 `VerificationResult.diagnostic`，沿三端 Kuikly 回执交付实际 `INITIALIZE` / `PRE_LOGIN` / `LOGIN_AUTH` 阶段、`SDK` / `GY` 码源和可确认的 SDK 主码。SDK `2005` 保留原业务分类，GY 等待超时仍为 `TIMEOUT`，可在诊断字段中区分。运营商只投影白名单，未证实的运营商子码保持未知；不传 SDK 原文或 token 到诊断信息。
+本次诊断实现以 `dev@de66bb0` 为基线，已合入 `dev@68c8b59`；`1.0.6` 引入可选 `VerificationResult.diagnostic`，沿三端 Kuikly 回执交付实际 `INITIALIZE` / `PRE_LOGIN` / `LOGIN_AUTH` 阶段、`SDK` / `GY` 码源和可确认的 SDK 主码。SDK `2005` 保留原业务分类，GY 等待超时仍为 `TIMEOUT`，可在诊断字段中区分。运营商只投影白名单，未证实的运营商子码保持未知；不传 SDK 原文或 token 到诊断信息。
 
-候选版本声明已更新到 `1.0.6`，发布、独立远程消费、App 和真机验收仍分别留证。字段、旧版兼容及验证范围见[功能合同](docs/功能与平台差异.md#一期业务诊断源码候选)；App 按[诊断接入](docs/接入指南.md#一期业务诊断接入源码候选)接到现有日志。
+`1.0.7` 保留此前的诊断字段。字段、旧版兼容及验证范围见[功能合同](docs/功能与平台差异.md#一期业务诊断源码候选)；App 按[诊断接入](docs/接入指南.md#一期业务诊断接入源码候选)接到现有日志。
 
 ## 当前功能与平台边界
 
@@ -48,7 +45,7 @@ core/client及三端driver/service提供隐私门控、初始化、预取号与T
 
 KMP 工具链基线为 OpenHarmony Kotlin `2.2.21-1.0.0` / JDK 21 / Gradle 8.11.1 / AGP 8.10.1。Core 的 OHOS / JVM 变体仅提供公共能力，实际 SDK 驱动由 HAR / Kuikly 或宿主实现提供。
 
-厂商版本：Android JVerification `3.4.8` / JCore `5.5.6`，iOS JVerification `3.4.7` / JCore `5.5.1`，HarmonyOS `@jg/verify@1.2.2`。
+厂商版本：Android JVerification `3.4.8` / JCore `5.6.0`，iOS JVerification `3.4.7` / JCore `5.6.0`，HarmonyOS `@jg/verify@1.2.2`。
 
 ## 架构与调用流程
 
@@ -144,13 +141,13 @@ dependencyResolutionManagement {
 }
 ```
 
-共享模块 `build.gradle.kts`（`1.0.6` 为本轮候选，发布及远程验收完成后再接入）：
+共享模块 `build.gradle.kts`（`1.0.7` 为本轮候选，发布及远程验收完成后再接入）：
 
 ```kotlin
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.github.gycrosskit.jverification:jverification-core:1.0.6")
+            implementation("com.github.gycrosskit.jverification:jverification-core:1.0.7")
         }
     }
 }
@@ -162,14 +159,14 @@ kotlin {
 # iOS Podfile：未上传 CocoaPods Specs，使用 Git 源。
 pod 'GycJVerificationNative',
     :git => 'https://github.com/gycrosskit/jverification.git',
-    :tag => 'native-1.0.6'
+    :tag => 'native-1.0.7'
 ```
 
 ```sh
-ohpm install @gycrosskit/jverification-native@1.0.7
+ohpm install @gycrosskit/jverification-native@1.0.8
 ```
 
-上面的 Maven、Git Pod 与私 OHPM `1.0.6` 示例均为待发布候选；各渠道正式发布并完成独立远程消费前，不把源码声明当作可用制品。插件仓库、iOS 闭包接线与 Kuikly 双侧注册见[接入指南](docs/接入指南.md)。
+Maven 和 Git Pod 示例待正式发布及独立远程消费通过后再接入。鸿蒙使用已授权私有仓库。插件仓库、iOS 闭包接线与 Kuikly 双侧注册见[接入指南](docs/接入指南.md)。
 
 ## 快速使用
 

@@ -4,11 +4,11 @@
 .gitattributes[FC4T]: F:约束文本LF检出以稳定跨平台AOCI字节指纹 | R:- | A:- | S:-
 .gitignore[FC4T]: F:隔离Gradle、OHOS缓存与机器专属Codex配置 | R:- | A:- | S:Git忽略不能替代AOCI Scope中的机器路径排除
 AGENTS.md[SW8T]: F:界定认证组件自动与专项审查，核对同意门控、请求归属和 AOCI 维护 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:opened 只通知一次且不结束认证，READY 不冒充 TOKEN，close 为终态。凭据和 SDK 内容不得进入日志或持久化
-CHANGELOG.md[SI5T]: F:记录认证组件各渠道版本和Harmony兼容调整 | R:code:README.md | A:- | S:HAR1.0.7仅降低compatible至API20；Maven及iOS保留1.0.6，历史证据不改写
-GycJVerificationNative.podspec[FV8T]: F:声明iOS15原生认证和可选Kuikly静态Pod版本 | R:code:iosApp/Sources/GycJVerificationNative/JVerificationClient.swift,code:iosApp/Sources/GycJVerificationKuikly/JVerificationModule.swift | A:GycJVerificationNative | S:版本1.0.6取native同版Tag；厂商含静态库须static_framework；固定SDK3.4.7/JCore5.5.1，Renderer允许范围不保证全部组合兼容
+CHANGELOG.md[SI5T]: F:记录认证组件 JCore 共享、授权撤销、重试与页面清理修复 | R:code:README.md | A:- | S:Maven 和 Native 1.0.7 与 HAR 1.0.8 分渠道交付，保留历史 har-1.0.7
+GycJVerificationNative.podspec[FV8T]: F:声明iOS15原生认证和可选Kuikly静态Pod依赖 | R:code:iosApp/Sources/GycJVerificationNative/JVerificationClient.swift,code:iosApp/Sources/GycJVerificationKuikly/JVerificationModule.swift | A:GycJVerificationNative | S:1.0.7取native同版Tag，厂商静态库要求static_framework；锁定认证3.4.7和JCore5.6.0，Renderer允许范围不保证所有组合
 LICENSE[SG3M]: F:声明Apache2.0许可、分发义务与免责条款 | R:- | A:- | S:-
-README.md[SI8M]: F:概览三端认证、Harmony API20候选与可选诊断接线 | R:code:docs/功能与平台差异.md,code:docs/接入指南.md | A:- | S:HAR1.0.7与Maven及Pod1.0.6分渠道验收；源码配置和SDK编译不证明API20设备认证
-build.gradle.kts[FV6T]: F:配置统一group、1.0.6默认版本和Maven许可证 | R:code:gradle/libs.versions.toml | A:- | S:VERSION可由受控构建覆盖，Native和OHPM仍按各自版本与来源Tag验收
+README.md[SI8M]: F:说明三端认证、JCore 共存、生命周期及候选安装方式 | R:code:docs/功能与平台差异.md,code:docs/接入指南.md | A:- | S:Maven 和 Pod 候选 1.0.7，HAR 候选 1.0.8。旧 Pod 的 JCore 约束不能代验 Push 组合。授权页打开不结束认证，凭据仅用于后端换票。
+build.gradle.kts[FV6T]: F:配置统一group、1.0.7默认版本和Maven许可证 | R:code:gradle/libs.versions.toml | A:- | S:受控构建可经VERSION覆盖，Pod与HAR仍按各自来源验收
 gradle.properties[FV4T]: F:配置Gradle内存、AndroidX和Native禁用目标处理 | R:- | A:- | S:-
 gradlew[EV4S]: F:在Unix解析Java环境并转发Gradle Wrapper调用 | R:code:gradle/wrapper/gradle-wrapper.properties | A:- | S:-
 gradlew.bat[EV4T]: F:在Windows解析Java环境并转发Wrapper参数与退出结果 | R:code:gradle/wrapper/gradle-wrapper.properties | A:- | S:-
@@ -19,10 +19,10 @@ release-pack.py[OV7T]: F:只归档指定版本的Maven publication并拒绝Apple
 settings.gradle.kts[FV6T]: F:配置定制Kotlin和公共镜像并注册core与Kuikly两个模块 | R:code:build.gradle.kts | A:- | S:Kuikly独占腾讯仓读取module，Eazytec限定fork版本解析
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/docs/===
-功能与平台差异.md[SI8S]: F:定义认证平台差异、最低系统和可选诊断合同 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:Harmony目标API22、最低兼容API20；SDK2005保留FAILED，GY等待为TIMEOUT，未知carrierCode不补造；编译不代设备认证
+功能与平台差异.md[SI8S]: F:界定认证平台差异、诊断合同与Push共存验收范围 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:SDK2005保留FAILED，GY等待为TIMEOUT，未知carrierCode不补造；JCore5.6.0本地组合编译不证明真机运营商认证
 完整源码审查.md[SI6T]: F:保存历史全源码审查、Token空白修复及原生ABI与消费证据 | R:code:verification/结果.md | A:- | S:源码导航转由AOCI维护；历史候选与固定Tag证据不代验当前版本设备认证
-开发与验证.md[SV7T]: F:说明认证回归、Harmony候选与冻结制品消费入口 | R:code:verification/swift-callbacks/verify.sh,code:scripts/build.sh | A:- | S:HAR1.0.7只调整兼容配置，Maven及Pod保留1.0.6；日常compile不串联测试或独立消费，API20设备另验
-接入指南.md[SI8M]: F:指导宿主按分渠道版本接入认证与诊断生命周期 | R:code:iosApp/KmpJVerificationBridge.swift | A:- | S:Harmony安装候选1.0.7，Maven与Pod保留1.0.6；旧六闭包诊断未知，Token及SDK原文留业务边界，发布和实际消费另验
+开发与验证.md[SV7T]: F:说明 JCore 组合检查、认证超时重试回归和冻结制品消费入口 | R:code:verification/swift-callbacks/verify.sh,code:scripts/build.sh | A:- | S:日常编译不串联独立消费。Swift 超时与迟回调测试使用 SDK 和 UIKit 替身，运营商取号与启动顺序另验。
+接入指南.md[SI8M]: F:指导宿主安装认证组件、注册 Kuikly 并协调 Push 与认证初始化 | R:code:iosApp/KmpJVerificationBridge.swift,code:ohos/jverification-native/oh-package.json5 | A:- | S:Android 与 iOS 共用 JCore 5.6.0，Maven 与 Git Pod 1.0.7，鸿蒙单独安装 1.0.8。旧六闭包诊断未知，Token 与 SDK 原文不得写入日志。
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/gradle/===
 libs.versions.toml[FV6T]: F:集中固定Kotlin、AGP、Kuikly和协程版本及插件别名 | R:code:build.gradle.kts | A:- | S:Kuikly构建基线为2.29.1-ohos，宿主统一精确Renderer组合另验
@@ -35,23 +35,23 @@ gradle-wrapper.properties[FV5T]: F:固定Gradle8.11.1镜像与官方分发SHA256
 KmpJVerificationBridge.swift[II8T]: F:示例连接Swift认证回执与Kotlin带诊断闭包 | R:code:jverification-core/src/iosMain/kotlin/io/github/gycrosskit/jverification/IosJVerificationDriver.kt | A:makeJVerificationDriver | S:Framework名由宿主替换；真实阶段来自原生回执，clearCache对应撤销同意；示例未纳入原生Pod
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/iosApp/Sources/GycJVerificationKuikly/===
-JVerificationModule.swift[II9S]: F:在Main接受认证并向Renderer交付终态和可选诊断 | R:code:iosApp/Sources/GycJVerificationNative/JVerificationClient.swift | A:JVerificationModule,JVerificationModule.clientFactory,JVerificationModule.register | S:deliveryEpoch抑制撤销后排队交付；下一合法请求不吞已接受结果；invalidate清理不retain析构对象，诊断只使用原生受控投影
+JVerificationModule.swift[II9S]: F:在主线程受理页面认证并向 Renderer 交付打开事件、终态与诊断 | R:code:iosApp/Sources/GycJVerificationNative/JVerificationClient.swift | A:JVerificationModule,JVerificationModule.clientFactory,JVerificationModule.register | S:工厂调用前占用请求，撤销或销毁后仅关闭未采纳实例。deliveryEpoch 阻止撤销后的排队结果，下一合法请求仍保留已接受结果。析构清理不持有自身。
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/iosApp/Sources/GycJVerificationNative/===
 GycJVerificationNative.h[II7T]: F:公开Foundation与厂商JVERIFICATIONService头供静态Pod编译 | R:code:GycJVerificationNative.podspec | A:- | S:真实SDK头编译和App链接须独立验证，替身不能证明ABI
-JVerificationClient.swift[II9M]: F:管理Swift认证同意、初始化、预取号、授权与受控诊断 | R:code:iosApp/Sources/GycJVerificationKuikly/JVerificationModule.swift | A:JVerificationReply,JVerificationNativeClient,JVerificationDiagnostic,JVerificationStage,JVerificationCodeSource | S:进程owner与generation隔离旧回执；SDK字典缺码保留业务-1但不补诊断主码；本地计时器标GY及实际阶段；仅6000非空白凭据交付，description不含敏感值
+JVerificationClient.swift[II9M]: F:管理 Swift 认证同意、共享初始化、预取号、授权与阶段诊断 | R:code:iosApp/Sources/GycJVerificationKuikly/JVerificationModule.swift | A:JVerificationReply,JVerificationNativeClient,JVerificationDiagnostic,JVerificationStage,JVerificationCodeSource | S:宿主配置及页面闭包返回后复核 owner 和请求代次。进程 setup 期限独立于单次等待，重试排除旧回调。SDK 缺码不补诊断主码，仅 6000 非空白凭据交付，description 不含敏感值。
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-core/===
-build.gradle.kts[FV7T]: F:构建多端认证core并用JVM替身运行真实Android/iOS driver和Module回归 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:Android公开API暴露SDK3.4.8，JCore内部依赖5.5.6；JVM/OHOS core不自带真实运营商driver
+build.gradle.kts[FV7T]: F:构建跨平台认证core并以JVM替身执行原生driver及Module回归 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:- | S:Android公开依赖认证3.4.8，排除厂商JCore开放范围并严格锁定内部5.6.0；JVM和OHOS core无原生运营商driver
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-core/src/androidMain/===
 AndroidManifest.xml[FV3T]: F:为Android库提供空Manifest占位 | R:code:jverification-core/build.gradle.kts | A:- | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-core/src/androidMain/kotlin/io/github/gycrosskit/jverification/===
-AndroidJVerificationDriver.kt[II9S]: F:管理Android SDK owner、认证回调与阶段诊断 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:AndroidJVerificationDriver | S:同AppKey复用在途初始化；仅owner清理页面与缓存，异常不阻断关闭；generation隔离迟回调；preLogin第三参是JSONObject并非carrier；授权carrier仅白名单投影，扩展字典不猜子码
+AndroidJVerificationDriver.kt[II9S]: F:管理 Android 认证 SDK 所有权、初始化等待与授权页回调 | R:code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:AndroidJVerificationDriver | S:同 AppKey 可复用在途初始化，独立序号隔离超时后的回调。宿主配置后复核请求，拉页前重查 Activity。仅 owner 清理页面和缓存，预取号第三参不作运营商。
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-core/src/androidUnitTest/kotlin/io/github/gycrosskit/jverification/kuikly/===
-AndroidJVerificationModuleTest.kt[TI8S]: F:验证Android receiver同意、线程、生命周期与诊断序列化 | R:code:jverification-kuikly/src/androidMain/kotlin/io/github/gycrosskit/jverification/kuikly/AndroidJVerificationModule.kt | A:AndroidJVerificationModuleTest | S:执行真实receiver配Robolectric；factory同步销毁关闭未采纳driver；清理故障仍关闭且丢旧回执，诊断不含原始carrier和凭据
+AndroidJVerificationModuleTest.kt[TI8S]: F:用 Robolectric 验证 Android 接收模块同意门控、工厂重入及结果交付 | R:code:jverification-kuikly/src/androidMain/kotlin/io/github/gycrosskit/jverification/kuikly/AndroidJVerificationModule.kt | A:AndroidJVerificationModuleTest | S:工厂同步取消、撤销或拒绝同意后旧实例不启动且仅关闭一次，后续请求可重试。清理故障不允许旧回执复活。
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/===
 JVerificationClient.kt[LI9S]: F:定义认证结果和可选诊断并串行管理同意与等待 | R:code:jverification-core/src/androidMain/kotlin/io/github/gycrosskit/jverification/AndroidJVerificationDriver.kt | A:VerificationResult,VerificationDiagnostic,VerificationStage,VerificationCodeSource,JVerificationDriver,JVerificationClient | S:保留旧四参和默认参数构造器；GY等待超时携带实际阶段且无SDK主码；prepare初始化失败不冒充预取号；撤销在回调完成后仍拒绝旧Token，close清理不可取消
@@ -66,7 +66,7 @@ IosJVerificationDriver.kt[II9T]: F:将旧原生闭包或带诊断回执映射为
 Activity.kt[TH4T]: F:为JVM真实Android driver回归提供Activity有效性替身 | R:code:jverification-core/src/jvmTest/kotlin/io/github/gycrosskit/jverification/AndroidJVerificationDriverTest.kt | A:Activity | S:仅替代平台边界，不证明Android运行时
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-core/src/jvmTest/kotlin/android/os/===
-Handler.kt[TW5T]: F:为JVM测试提供手动drain的Main消息队列 | R:code:jverification-core/src/jvmTest/kotlin/io/github/gycrosskit/jverification/AndroidJVerificationDriverTest.kt | A:Looper,Handler | S:myLooper固定Main，测试不能代验真实线程切换
+Handler.kt[TW5T]: F:提供手动排空的主队列和独立的延迟任务集合 | R:code:jverification-core/src/jvmTest/kotlin/io/github/gycrosskit/jverification/AndroidJVerificationDriverTest.kt | A:Looper,Handler | S:myLooper 固定为主线程，延迟任务由用例显式触发。
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-core/src/jvmTest/kotlin/cn/jiguang/verifysdk/api/===
 SDK.kt[TI6T]: F:为JVM认证回归提供真实签名回调、计数及清理故障 | R:code:jverification-core/src/androidMain/kotlin/io/github/gycrosskit/jverification/AndroidJVerificationDriver.kt | A:JVerificationInterface,LoginSettings,AuthPageEventListener | S:扩展参数按锁定SDK声明使用JSONObject；不复制owner和generation状态机，reset隔离注入故障
@@ -78,7 +78,7 @@ Module.kt[TI5T]: F:为JVM测试截获Kuikly传输并保留可晚交付回调 | R
 JSONObject.kt[TI4T]: F:为Kuikly JVM测试提供可嵌套字段容器 | R:code:jverification-core/src/jvmTest/kotlin/com/tencent/kuikly/core/module/Module.kt | A:JSONObject | S:toString为Map文本，不代验真实JSON序列化
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-core/src/jvmTest/kotlin/io/github/gycrosskit/jverification/===
-AndroidJVerificationDriverTest.kt[TI9M]: F:运行生产Android driver验证owner、生命周期和诊断字段 | R:code:jverification-core/src/androidMain/kotlin/io/github/gycrosskit/jverification/AndroidJVerificationDriver.kt,code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:AndroidJVerificationDriverTest | S:同AppKey替换共享在途初始化；异owner不能清理页面；SDK2005阶段与凭据脱敏用受控回调验证，预取号JSONObject不能当carrier
+AndroidJVerificationDriverTest.kt[TI9M]: F:用生产 Android 驱动回归配置重入、初始化超时、所有权和诊断 | R:code:jverification-core/src/androidMain/kotlin/io/github/gycrosskit/jverification/AndroidJVerificationDriver.kt,code:jverification-core/src/commonMain/kotlin/io/github/gycrosskit/jverification/JVerificationClient.kt | A:AndroidJVerificationDriverTest | S:手动触发超时后旧回调不得完成重试。同 AppKey 可接续在途初始化，其他实例不能清理原授权页。回调使用 SDK 替身。
 IosJVerificationDriverTest.kt[TI8T]: F:验证iOS旧闭包分类和带诊断桥的真实初始化失败阶段 | R:code:jverification-core/src/iosMain/kotlin/io/github/gycrosskit/jverification/IosJVerificationDriver.kt | A:IosJVerificationDriverTest | S:授权调用返回初始化2005仍保留INITIALIZE；失败不交凭据，闭包替身不证明真实运营商
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-core/src/jvmTest/kotlin/io/github/gycrosskit/jverification/kuikly/===
@@ -88,7 +88,7 @@ JVerificationModuleTest.kt[TI8T]: F:验证sender生命周期、可选诊断和�
 build.gradle.kts[FV7T]: F:发布三端Kuikly sender与Android receiver并传递core和Renderer公开依赖 | R:code:jverification-kuikly/src/commonMain/kotlin/io/github/gycrosskit/jverification/kuikly/JVerificationModule.kt | A:- | S:原生工厂仍需宿主注册，声明平台变体不证明品牌设备认证
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-kuikly/src/androidMain/kotlin/io/github/gycrosskit/jverification/kuikly/===
-AndroidJVerificationModule.kt[II9S]: F:在Main连接Renderer与页面driver并序列化终态诊断 | R:code:jverification-core/src/androidMain/kotlin/io/github/gycrosskit/jverification/AndroidJVerificationDriver.kt | A:AndroidJVerificationModule,registerJVerificationModule | S:factory同步销毁须关闭未采纳driver；显式关闭先失效并解除引用，前置清理失败仍关闭；诊断只投影受控字段，旧业务字段保持原路径
+AndroidJVerificationModule.kt[II9S]: F:在主线程将 Kuikly 请求转交页面驱动并序列化打开事件和终态 | R:code:jverification-core/src/androidMain/kotlin/io/github/gycrosskit/jverification/AndroidJVerificationDriver.kt | A:AndroidJVerificationModule,registerJVerificationModule | S:先占用请求再调用工厂，同步取消或销毁后不启动旧驱动且只关闭未采纳实例。显式关闭先失效并解除引用，清缓存失败仍执行关闭。
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/jverification-kuikly/src/commonMain/kotlin/io/github/gycrosskit/jverification/kuikly/===
 JVerificationModule.kt[II9T]: F:转发Kuikly认证并解析可选受控诊断 | R:code:jverification-kuikly/src/androidMain/kotlin/io/github/gycrosskit/jverification/kuikly/AndroidJVerificationModule.kt,code:iosApp/Sources/GycJVerificationKuikly/JVerificationModule.swift | A:JVerificationModule,JVerificationModule.NAME | S:先经client同意门控；opened持续至终态；仅已知阶段和码源构建诊断，主码须有限Int范围整数；无字段保持未知，carrierCode当前不解码
@@ -105,17 +105,17 @@ oh-package.json5[FV3T]: F:声明OHOS根工程模型和描述 | R:code:ohos/jveri
 hvigor-config.json5[FV3T]: F:固定Hvigor模型与执行日志配置入口 | R:code:ohos/hvigorfile.ts | A:- | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/ohos/jverification-native/===
-CHANGELOG.md[SI4T]: F:记录HAR认证诊断及最低兼容版本变更 | R:code:ohos/jverification-native/README.md | A:- | S:1.0.7配har同版来源Tag，其他渠道保留1.0.6
+CHANGELOG.md[SI4T]: F:记录 HAR 1.0.8 的配置重入、撤销同意和清理异常修复 | R:code:ohos/jverification-native/README.md | A:- | S:最低兼容 API 20 自 1.0.7 起生效
 Index.ets[EI7T]: F:导出认证服务、回执、诊断模型及Kuikly模块 | R:code:ohos/jverification-native/src/main/ets/GycJVerificationService.ets | A:GycJVerificationService,GycVerificationReply,GycVerificationDiagnostic,GycJVerificationModule,JVerifyUIConfig,JVerifyUIConfigBuilder | S:AppKey和UIContext由宿主原生工厂提供，不经JSON传输
 LICENSE[SG3M]: F:随HAR分发Apache2.0授权与免责条款 | R:code:LICENSE | A:- | S:-
-README.md[SI6T]: F:说明认证HAR1.0.7的API20安装与诊断边界 | R:code:README.md,code:docs/功能与平台差异.md | A:- | S:operatorMsg未约定结构，不解析为诊断运营商或子码；精确安装示例不证明Registry已有版本
+README.md[SI6T]: F:说明认证 HAR 1.0.8 安装、授权撤销、清理与诊断边界 | R:code:README.md,code:docs/功能与平台差异.md | A:- | S:最低 API 20，目标 API 22。operatorMsg 不推断运营商或子码，精确安装命令不证明已发布。
 build-profile.json5[FV4T]: F:为认证HAR声明stageMode默认构建目标 | R:code:ohos/build-profile.json5 | A:- | S:-
 hvigorfile.ts[EV4T]: F:为认证原生模块启用官方harTasks | R:code:ohos/jverification-native/build-profile.json5 | A:- | S:-
-oh-package.json5[FV7T]: F:声明原生认证1.0.7入口及精确依赖 | R:code:ohos/jverification-native/Index.ets | A:- | S:@jg/verify固定1.2.2，Renderer固定2.29.1；版本变化须保留模块内当前CHANGELOG标题、LICENSE及精确安装命令
+oh-package.json5[FV7T]: F:声明认证 HAR 1.0.8 的入口和依赖版本 | R:code:ohos/jverification-native/Index.ets | A:- | S:@jg/verify 固定 1.2.2，Renderer 固定 2.29.1。
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/ohos/jverification-native/src/main/ets/===
-GycJVerificationModule.ets[II9T]: F:把带同意状态的Kuikly请求转交原生服务并按generation抑制迟回执 | R:code:ohos/jverification-native/src/main/ets/GycJVerificationService.ets | A:GycJVerificationModule | S:cancel/clearCache/close先推进generation；销毁关闭本页service，AppKey与UIContext只从原生工厂注入
-GycJVerificationService.ets[II9S]: F:管理Harmony认证owner、共享初始化及实际阶段诊断 | R:code:ohos/jverification-native/src/main/ets/GycJVerificationModule.ets | A:GycJVerificationService,GycVerificationReply,GycVerificationDiagnostic | S:初始化超时保留在途Promise防重复init；跨阶段generation隔离；SDK主码与GY等待来源区分，operatorMsg不解析为运营商或子码；撤销仅清所属资源，close不可复活
+GycJVerificationModule.ets[II9T]: F:解析 Kuikly 同意参数并交付打开事件和原生认证结果 | R:code:ohos/jverification-native/src/main/ets/GycJVerificationService.ets | A:GycJVerificationModule | S:仅布尔 true 表示同意。拒绝同意、取消、清缓存或关闭都会使旧桥回执失效，包括已完成但待交付的 Token。页面销毁关闭原生服务。
+GycJVerificationService.ets[II9M]: F:管理鸿蒙认证所有权、初始化、预取号与授权回执 | R:code:ohos/jverification-native/src/main/ets/GycJVerificationModule.ets | A:GycJVerificationService,GycVerificationReply,GycVerificationDiagnostic | S:初始化等待超时仍共享在途 Promise。宿主配置、UIContext 和界面回调后复核请求代次。取消先结束本地等待，再尝试关闭所属页面。清理异常不阻塞 close 释放所有权。SDK 主码与 GY 等待分开诊断。
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/ohos/jverification-native/src/main/===
 module.json5[FV4T]: F:声明JVerificationNative为默认设备和平板HAR | R:code:ohos/jverification-native/build-profile.json5 | A:- | S:-
@@ -135,7 +135,7 @@ verify.sh[TV6T]: F:编排广范围KMP回归、平台构建、OHOS行为和Pod li
 test_jitpack_install.py[TV8S]: F:验证冻结认证Maven归档的来源、摘要和安全解包拒绝路径 | R:code:jitpack-install.sh | A:JitPackInstallTest | S:覆盖重复字段、篡改收据、特殊成员和目标软链逃逸，失败不安装
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/verification-consumer/===
-build.gradle.kts[TV8T]: F:构建默认1.0.6的Maven消费者及可选receiver探针 | R:code:verification-consumer/settings.gradle.kts | A:- | S:verifyNativeModule默认false兼容旧Tag，开启后iOS链接真实Renderer Products；精确远程消费与本地staging分别验收
+build.gradle.kts[TV8T]: F:编译默认1.0.7的独立认证消费者与可选receiver探针 | R:code:verification-consumer/settings.gradle.kts | A:- | S:verifyNativeModule默认关闭以兼容旧Tag，开启后iOS链接真实Renderer；远程消费与本地staging分开验收
 gradle.properties[FV3T]: F:配置消费工程内存、UTF8、AndroidX和Native目标处理 | R:- | A:- | S:-
 settings.gradle.kts[TV7T]: F:按localArtifacts切换本地staging或JitPack并声明工具链镜像 | R:code:verification-consumer/build.gradle.kts | A:- | S:本地候选与远程模式互斥，不能把staging解析计为公开消费
 
@@ -179,7 +179,7 @@ hvigor-config.json5[FV3T]: F:固定独立消费工程Hvigor模型 | R:code:verif
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/verification/===
 check-maven.py[OV8S]: F:校验Maven publication清单、许可证、变体引用及实际摘要sidecar | R:code:scripts/verify-release.sh | A:check_sidecars,resolve_artifact | S:共享文件摘要只读一次但各variant独立核验；SNAPSHOT解析当前时间戳；此版本不检查JVM字节码上限
-ohos-behavior.cjs[TI8S]: F:执行ArkTS认证service和Module的生命周期及诊断回归 | R:code:ohos/jverification-native/src/main/ets/GycJVerificationService.ets,code:ohos/jverification-native/src/main/ets/GycJVerificationModule.ets | A:- | S:SDK、定时器及Renderer为替身；验证初始化2005、预取号和授权SDK结果与GY超时，operatorMsg不进入诊断；不证明真实SIM和授权页
+ohos-behavior.cjs[TI8M]: F:验证鸿蒙认证与桥接的同意撤销、清理故障、超时和事件顺序 | R:code:ohos/jverification-native/src/main/ets/GycJVerificationService.ets,code:ohos/jverification-native/src/main/ets/GycJVerificationModule.ets | A:- | S:配置重入不得开页，原生已完成时拒绝同意仍拦截待交付 Token。SDK 和 Renderer 使用替身，定时器由测试驱动。
 test-check-maven.py[TV7T]: F:用完整及八类损坏staging执行真实Maven校验器拒绝回归 | R:code:verification/check-maven.py | A:CheckerTest,stage | S:篡改后同步sidecar以隔离声明摘要、许可证、publication清单及跳转错误
 test-jitpack-metadata.py[TV7T]: F:用真实ZIP和module文件验证发布元数据裁剪的原子拒绝与摘要刷新 | R:code:jitpack-metadata.py | A:PublicationContracts | S:即使零字节真实资源也不得裁剪；损坏目标必须在任何正式写入前失败
 结果.md[SQ6T]: F:保存历史本地、mock、真实编译及远程渠道消费验收回执 | R:code:scripts/verify.sh,code:docs/完整源码审查.md | A:- | S:旧版本证据不代算本轮；编译和替身不证明SIM、厂商认证、设备页面或服务端换票
@@ -188,16 +188,16 @@ test-jitpack-metadata.py[TV7T]: F:用真实ZIP和module文件验证发布元数�
 test_cache_contract.py[TQ5T]: F:锁定CI只缓存源码编译且测试不走up-to-date和构建缓存 | R:code:scripts/ci-repositories.gradle | A:- | S:用文本断言验证Gradle策略声明，不证明任务实际运行
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/verification/swift-callbacks/===
-MocksSDK.swift[TI5T]: F:为Swift回归提供可控初始化、预取号和授权SDK边界 | R:code:verification/swift-callbacks/main.swift | A:JVERIFICATIONService | S:可保留预取号回调以制造本地等待超时和迟结果，不调用真实SDK网络或授权页
+MocksSDK.swift[TI5T]: F:模拟 Swift SDK 初始化、预取号、页面配置和授权回调 | R:code:verification/swift-callbacks/main.swift | A:JVERIFICATIONService | S:允许暂扣 setup 和预取号回执以模拟迟结果，计数器仅表明调用次数。
 MocksUIKit.swift[TI3T]: F:提供带可见window的UIKit presenter最小测试类型 | R:code:verification/swift-callbacks/verify.sh | A:UIView,UIViewController | S:-
-main.swift[TI7T]: F:验证Swift原生认证生命周期与实际诊断阶段和码源 | R:code:iosApp/Sources/GycJVerificationNative/JVerificationClient.swift,code:verification/swift-callbacks/MocksSDK.swift | A:- | S:RunLoop实际等待10秒触发GY预取号超时，再交旧SDK结果不能替换终态；初始化和授权2005保留SDK来源；Token不进入description
+main.swift[TI8S]: F:回归 Swift 原生认证配置重入、初始化重试、诊断和凭据交付 | R:code:iosApp/Sources/GycJVerificationNative/JVerificationClient.swift,code:verification/swift-callbacks/MocksSDK.swift | A:- | S:实际等待 setup 与预取号超时。取消后旧初始化仍需过期，旧成功回调不能完成新请求。宿主闭包撤销后不得继续配置或打开授权页。
 verify.sh[TQ5T]: F:编译UIKit替身并链接生产Swift client执行认证回调回归 | R:code:verification/swift-callbacks/main.swift | A:- | S:SDK边界替身不等同于真实厂商编译或业务请求
 
 ===/Users/guoyang/.codex/worktrees/aoci-jverification/jverification/verification/swift-kuikly/===
 MocksNative.swift[TI5T]: F:为Swift receiver提供可控原生回执和诊断容器 | R:code:verification/swift-kuikly/main.swift | A:JVerificationNativeClient,JVerificationReply,JVerificationDiagnostic | S:保存opened和终态闭包模拟迟回调；诊断投影为替身，不证明真实厂商字段来源
 MocksRender.swift[TI6T]: F:模拟Renderer销毁及可暂停ContextQueue以控制结果派发窗口 | R:code:verification/swift-kuikly/main.swift | A:KRBaseModule,KuiklyRenderThreadManager | S:deinit调用invalidate复现真实基类释放路径，队列暂停用于验证销毁和取消边界
 PublicAPI.swift[TI6T]: F:从独立Pod消费者导入并调用公开Swift receiver注册API | R:code:verification/swift-kuikly/verify-public-api.py | A:configureNativeReceiver | S:不编译receiver源码作为导入替代，不启动真实认证
-main.swift[TI8S]: F:验证Swift receiver同意、队列失效、释放与诊断交付 | R:code:iosApp/Sources/GycJVerificationKuikly/JVerificationModule.swift,code:verification/swift-kuikly/MocksRender.swift,code:verification/swift-kuikly/MocksNative.swift | A:- | S:后续合法请求保留已接受READY，cancel和invalidate抑制排队结果；授权调用的初始化失败保留原生诊断，销毁清理不保留自身
+main.swift[TI8S]: F:验证 Swift Kuikly 接收模块工厂重入、结果队列、释放和诊断交付 | R:code:iosApp/Sources/GycJVerificationKuikly/JVerificationModule.swift,code:verification/swift-kuikly/MocksRender.swift,code:verification/swift-kuikly/MocksNative.swift | A:- | S:工厂内清缓存、取消或拒绝同意后仅关闭旧实例一次且允许重试。后续合法请求保留前次 READY，取消和销毁令排队结果失效。
 verify-public-api.py[TQ6T]: F:对真实Simulator Pod产物typecheck独立receiver消费者 | R:code:verification/swift-kuikly/PublicAPI.swift | A:- | S:使用当前架构和真实SDK头文件搜索路径；只验证可见性与类型，不执行厂商认证
 verify.py[TQ6T]: F:编译Renderer替身并将生产Swift receiver与原生替身联结执行 | R:code:verification/swift-kuikly/main.swift | A:- | S:生产receiver参与行为回归，SDK和Renderer边界受控
 

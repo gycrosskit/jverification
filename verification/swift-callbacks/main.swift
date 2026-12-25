@@ -8,9 +8,40 @@ func drain() { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
 var denied = false
 client.authenticate(consentGranted: false) { denied = $0.code == -10 }
 precondition(denied && JVERIFICATIONService.setupCalls == 0)
-JVERIFICATIONService.setupCode = 2005
+
+var interrupted: JVerificationNativeClient!
+interrupted = JVerificationNativeClient(appKey: "key", production: false,
+    presenter: { presenter }, uiConfig: { JVUIConfig() },
+    configureBeforeInit: { interrupted.revokeConsent() })
+var interruptedCodes: [Int] = []
+interrupted.initialize(consentGranted: true) { interruptedCodes.append($0.code) }
+precondition(interruptedCodes == [6002] && JVERIFICATIONService.setupCalls == 0,
+    "Revoking consent in configureBeforeInit must prevent setup")
+interrupted.close()
+
+JVERIFICATIONService.setupCode = nil
+let first = JVerificationNativeClient(appKey: "key", production: false,
+    presenter: { presenter }, uiConfig: { JVUIConfig() })
+var setupCodes: [Int] = []
+first.initialize(consentGranted: true) { setupCodes.append($0.code) }
+first.cancel()
+let canceledReply = JVERIFICATIONService.setupReply
+RunLoop.main.run(until: Date().addingTimeInterval(10.1))
+first.initialize(consentGranted: true) { setupCodes.append($0.code) }
+precondition(JVERIFICATIONService.setupCalls == 2 && setupCodes == [6002],
+    "An abandoned SDK setup must expire even if its caller canceled the timer")
+canceledReply?(["code": 8000])
+let staleReply = JVERIFICATIONService.setupReply
+RunLoop.main.run(until: Date().addingTimeInterval(10.1))
+precondition(setupCodes == [6002, -14] && staleReply != nil)
+first.close()
 var initFailure: JVerificationReply?
 client.prepare(consentGranted: true) { initFailure = $0 }
+staleReply?(["code": 8000])
+drain()
+precondition(JVERIFICATIONService.setupCalls == 3 && setupCodes == [6002, -14] && initFailure == nil,
+    "A late setup result must not complete the next owner's retry")
+JVERIFICATIONService.setupReply?(["code": 2005])
 drain()
 precondition(initFailure?.code == 2005 && initFailure?.diagnostic?.stage == .initialize)
 precondition(initFailure?.diagnostic?.codeSource == .sdk && initFailure?.diagnostic?.vendorCode == 2005)
@@ -19,13 +50,13 @@ JVERIFICATIONService.reply = ["code": 6000, "loginToken": "direct-token", "opera
 var authenticated = false
 client.authenticate(consentGranted: true) { authenticated = $0.token == "direct-token" }
 drain()
-precondition(authenticated && JVERIFICATIONService.setupCalls == 2,
+precondition(authenticated && JVERIFICATIONService.setupCalls == 4,
     "Direct authenticate must initialize before authorization without a host wrapper")
 client.revokeConsent()
 authenticated = false
 client.authenticate(consentGranted: true) { authenticated = $0.token == "direct-token" }
 drain()
-precondition(authenticated && JVERIFICATIONService.setupCalls == 2,
+precondition(authenticated && JVERIFICATIONService.setupCalls == 4,
     "Explicit consent must allow retry without another SDK setup")
 JVERIFICATIONService.preReply = ["code": 7000, "operator": "CT"]
 client.prepare(consentGranted: true) {
@@ -78,4 +109,23 @@ client.close()
 var closedCode: Int?
 client.authenticate(consentGranted: true) { closedCode = $0.code }
 precondition(closedCode == -12)
+
+for cancelInPresenter in [true, false] {
+    interrupted = JVerificationNativeClient(appKey: "key", production: false,
+        presenter: {
+            if cancelInPresenter { interrupted.close() }
+            return presenter
+        }, uiConfig: {
+            if !cancelInPresenter { interrupted.revokeConsent() }
+            return JVUIConfig()
+        })
+    let uiCalls = JVERIFICATIONService.customUICalls
+    let loginCalls = JVERIFICATIONService.loginCalls
+    interruptedCodes = []
+    interrupted.authenticate(consentGranted: true) { interruptedCodes.append($0.code) }
+    drain()
+    precondition(interruptedCodes == [6002] && JVERIFICATIONService.customUICalls == uiCalls &&
+        JVERIFICATIONService.loginCalls == loginCalls, "Interrupted requests must not configure or open SDK UI")
+    interrupted.close()
+}
 print("Swift authentication initialization, consent retry, BUSY, cancel, late token, close and token policy passed")
